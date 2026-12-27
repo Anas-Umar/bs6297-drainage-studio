@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BS 6297 Drainage Studio — Anas Umar</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --brand: #1B365D;
+      --ink: #111827;
+      --line: #D4D7DD;
+      --surface: #F7F8FA;
+      --chrome: #181C20;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #E2E5E9;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .brand-bg { background-color: var(--brand); }
+    .brand-text { color: var(--brand); }
+    .brand-border { border-color: var(--brand); }
+
+    /* Workbench toolbar & tabs */
+    .tab-btn {
+      position: relative;
+      border-radius: 3px;
+      letter-spacing: 0.01em;
+    }
+    .tab-btn.active {
+      background-color: #FFFFFF;
+      color: #111827;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.06), inset 0 -2px 0 var(--brand);
+    }
+    .side-tab {
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 9.5px;
+      border-bottom: 2px solid transparent;
+    }
+    .side-tab.active {
+      background-color: #FFFFFF;
+      border-bottom-color: var(--brand);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Crisp technical sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3px;
+      background: #CBD5E1;
+      border-radius: 1px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      background: var(--brand);
+      border: 1px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      background: var(--brand);
+      border: 1px solid #FFFFFF;
+      cursor: pointer;
+    }
+
+    /* Flat drafting inputs */
+    aside input[type="text"],
+    aside input[type="number"],
+    aside select {
+      border-radius: 3px !important;
+      border-color: #CBD5E1 !important;
+      background-color: #FFFFFF;
+    }
+    aside input[type="text"]:focus,
+    aside input[type="number"]:focus,
+    aside select:focus {
+      outline: none;
+      border-color: var(--brand) !important;
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+
+    /* Drafting paper space backdrop */
+    .paper-desk {
+      background-color: #D7DBE0;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+    .cad-grid {
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .sheet-paper {
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    @media print {
+      @page { margin: 10mm; size: auto; }
+      html, body {
+        background: #ffffff !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > div, main, .paper-desk {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .main-panel.hidden { display: none !important; }
+      .main-panel:not(.hidden) {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .print-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        overflow: visible !important;
+      }
+      .cad-grid { background-image: none !important; overflow: visible !important; }
+      svg { max-width: 100% !important; height: auto !important; break-inside: avoid; page-break-inside: avoid; }
+      table, tr, .rounded-xl, .rounded-lg { break-inside: avoid; page-break-inside: avoid; }
+      thead { display: table-header-group; }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen lg:h-screen lg:overflow-hidden">
+
+  <!-- GRAPHITE DESKTOP TOOLBAR -->
+  <header class="no-print shrink-0 bg-[#181C20] text-slate-100 border-b border-black/40 select-none">
+    <div class="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- App mark + document title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="header-logo-wrap" class="w-6 h-6 rounded-[3px] brand-bg text-white flex items-center justify-center font-bold text-[10px] shrink-0 overflow-hidden ring-1 ring-white/20">
+          <span id="header-logo-fallback">AU</span>
+          <img id="header-logo-img" class="hidden w-full h-full object-contain bg-white" alt="Logo" />
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 id="header-studio-name" class="text-[12px] font-semibold tracking-tight text-white truncate">Anas Umar — Drainage Studio</h1>
+          <span class="hidden md:inline text-slate-500 text-xs">/</span>
+          <p id="header-project-subtitle" class="hidden md:block text-[11px] mono text-slate-400 truncate">Rural Dwelling — BS6297-2026-001</p>
+        </div>
+      </div>
+
+      <!-- Command bar -->
+      <div class="flex items-center gap-1 flex-wrap">
+        <button id="btn-new-proj" type="button" title="New project" class="px-2 py-1 rounded-[3px] text-[11px] font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer">
+          New
+        </button>
+        <button id="btn-open-proj" type="button" title="Open saved .json project" class="px-2 py-1 rounded-[3px] text-[11px] font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer">
+          Open
+        </button>
+        <input id="file-open-proj" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btn-save-proj" type="button" title="Save project as .json (Ctrl+S)" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-[3px] text-[11px] font-medium bg-white/10 text-white hover:bg-white/15 border border-white/15 transition cursor-pointer">
+          <span id="dirty-dot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Save
+        </button>
+
+        <span class="hidden sm:inline-block h-4 w-px bg-white/15 mx-1"></span>
+
+        <div class="inline-flex rounded-[3px] border border-white/20 overflow-hidden text-[10px] font-semibold tracking-wide" title="Switch display units">
+          <button id="unit-metric" type="button" class="px-2 py-1 brand-bg text-white cursor-pointer">Metric</button>
+          <button id="unit-imperial" type="button" class="px-2 py-1 bg-[#252B31] text-slate-300 hover:text-white cursor-pointer" title="US Customary display: ft, in, ft², US gal, lb, min/in">US (ft/gal)</button>
+        </div>
+
+        <span class="hidden sm:inline-block h-4 w-px bg-white/15 mx-1"></span>
+
+        <button id="status-badge" type="button" title="Click to inspect compliance checks &amp; fix suggestions" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold tracking-wide bg-slate-500/20 text-slate-300 border border-slate-400/30 hover:opacity-90 transition cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+          NOT ASSESSED
+        </button>
+
+        <span class="hidden sm:inline-block h-4 w-px bg-white/15 mx-1"></span>
+
+        <button id="btn-export-dxf" type="button" class="px-2.5 py-1 rounded-[3px] text-[11px] font-semibold text-white bg-blue-600 hover:bg-blue-500 transition cursor-pointer">
+          Export .DXF
+        </button>
+        <button id="btn-export-csv" type="button" class="px-2 py-1 rounded-[3px] text-[11px] font-medium text-slate-200 bg-white/10 hover:bg-white/15 transition cursor-pointer">
+          .CSV
+        </button>
+        <button id="btn-print-pdf" type="button" class="px-2 py-1 rounded-[3px] text-[11px] font-medium text-slate-200 bg-white/10 hover:bg-white/15 transition cursor-pointer">
+          Print / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKBENCH BODY -->
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+
+    <!-- LEFT INSPECTOR PANEL -->
+    <aside class="no-print w-full lg:w-[308px] shrink-0 bg-[#F7F8FA] border-b lg:border-b-0 lg:border-r border-[#C9CDD4] flex flex-col min-h-0">
+      <!-- Inspector Tabs -->
+      <div class="grid grid-cols-5 border-b border-[#D4D7DD] bg-[#ECEEF2] shrink-0">
+        <button type="button" class="side-tab active py-2 text-center text-slate-600 cursor-pointer" data-side="design">Design</button>
+        <button type="button" class="side-tab py-2 text-center text-slate-600 cursor-pointer" data-side="perc">Soil Vp</button>
+        <button type="button" class="side-tab py-2 text-center text-slate-600 cursor-pointer" data-side="plot">Plot</button>
+        <button type="button" class="side-tab py-2 text-center text-slate-600 cursor-pointer" data-side="siting">Siting</button>
+        <button type="button" class="side-tab py-2 text-center text-slate-600 cursor-pointer" data-side="brand">Brand</button>
+      </div>
+
+      <!-- Inspector Body -->
+      <div class="flex-1 p-3.5 overflow-y-auto space-y-3">
+        <!-- PANEL: DESIGN -->
+        <div id="side-design" class="side-panel space-y-3.5">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1" for="inp-std">Design Standard</label>
+            <select id="inp-std" class="w-full border px-2 py-1.5 text-xs mb-2">
+              <option value="bs6297" selected>BS 6297:2007+A1:2008 / AD H2</option>
+              <option value="is2470">IS 2470 (Part 1 &amp; 2) — Domestic</option>
+              <option value="custom">Custom Local Factor</option>
+            </select>
+            <div id="custom-std-opts" class="hidden grid grid-cols-2 gap-1.5 mb-2">
+              <div>
+                <label class="block text-[9px] uppercase text-slate-500" for="inp-cust-l">Tank L/user</label>
+                <input id="inp-cust-l" type="number" min="50" step="10" value="200" class="mono w-full border px-1.5 py-0.5 text-[11px]" />
+              </div>
+              <div>
+                <label class="block text-[9px] uppercase text-slate-500" for="inp-cust-f">Field Factor</label>
+                <input id="inp-cust-f" type="number" min="0.05" max="1.0" step="0.01" value="0.25" class="mono w-full border px-1.5 py-0.5 text-[11px]" />
+              </div>
+            </div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1" for="preset-select">Template</label>
+            <select id="preset-select" class="w-full border px-2 py-1.5 text-xs">
+              <option value="custom">Custom Parameters</option>
+              <option value="cottage">3-Bed Cottage (4 users, Vp 35)</option>
+              <option value="rural5" selected>5-Bed Rural Home (5 users, Vp 40)</option>
+              <option value="large8">Large Family Home (8 users, Vp 30)</option>
+              <option value="holiday10">Holiday Let (10 users, Vp 45)</option>
+              <option value="tightpkg">Tight Plot — Package Plant (6 users, Vp 50)</option>
+            </select>
+          </div>
+
+          <div class="border-t border-slate-200 pt-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">System Type</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" id="sys-septic" class="sys-btn py-1.5 px-2 rounded-[3px] text-[11px] font-semibold border brand-bg text-white cursor-pointer" data-sys="septic_tank">Septic Tank (0.25)</button>
+              <button type="button" id="sys-pkg" class="sys-btn py-1.5 px-2 rounded-[3px] text-[11px] font-medium border border-slate-300 bg-white text-slate-700 cursor-pointer" data-sys="package_plant">Pkg. Plant (0.20)</button>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-200 pt-3 space-y-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Parameters</div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1 gap-2">
+                <label class="text-slate-700 font-medium" for="inp-users-num">Population (PE, 1–250)</label>
+                <div class="flex items-center gap-1.5">
+                  <span id="lbl-flow" class="mono text-[9.5px] text-slate-500">0.75 m³/d</span>
+                  <input id="inp-users-num" type="number" min="1" max="250" step="1" value="5" class="mono w-14 text-right border px-1.5 py-0.5 text-[11px] font-bold text-slate-900" />
+                </div>
+              </div>
+              <input id="inp-users" type="range" min="1" max="50" step="1" value="5" class="w-full" />
+              <div class="flex justify-between text-[9px] mono text-slate-400 mt-0.5"><span>1</span><span>13 GBR</span><span>50 EN 12566</span></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <label class="text-slate-700 font-medium" for="inp-vp-slider">Percolation (Vp)</label>
+                <span id="lbl-vp" class="mono font-bold text-slate-900">40.0 s/mm</span>
+              </div>
+              <input id="inp-vp-slider" type="range" min="5" max="120" step="1" value="40" class="w-full" />
+              <div class="flex justify-between text-[9px] mono text-slate-400 mt-0.5"><span>5</span><span>15–100 valid</span><span>120</span></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <label class="text-slate-700 font-medium" for="inp-tw">Trench Width</label>
+                <span id="lbl-tw" class="mono font-bold text-slate-900">0.60 m</span>
+              </div>
+              <input id="inp-tw" type="range" min="0.30" max="0.90" step="0.05" value="0.60" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <label class="text-slate-700 font-medium" for="inp-sp">Trench Spacing</label>
+                <span id="lbl-sp" class="mono font-bold text-slate-900">2.00 m</span>
+              </div>
+              <input id="inp-sp" type="range" min="1.00" max="3.00" step="0.10" value="2.00" class="w-full" />
+              <div class="flex gap-1 mt-1.5">
+                <button type="button" id="btn-sp-bs" class="flex-1 text-[10px] py-0.5 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">BS 6297: 1.2m</button>
+                <button type="button" id="btn-sp-adh" class="flex-1 text-[10px] py-0.5 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">AD H: 2.0m</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <label class="text-slate-700 font-medium" for="inp-inv">Pipe Invert Depth</label>
+                <span id="lbl-inv" class="mono font-bold text-slate-900">0.50 m</span>
+              </div>
+              <input id="inp-inv" type="range" min="0.20" max="0.70" step="0.05" value="0.50" class="w-full" />
+            </div>
+          </div>
+
+          <div class="border-t border-slate-200 pt-3 grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1" for="inp-wall">Wall Spec</label>
+              <select id="inp-wall" class="w-full border px-1.5 py-1 text-xs">
+                <option value="brick" selected>Brick (220mm)</option>
+                <option value="concrete">RCC (150mm)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1" for="inp-ldepth">Liq. Depth (m)</label>
+              <input id="inp-ldepth" type="number" step="0.05" min="1.20" max="2.00" value="1.25" class="w-full mono border px-2 py-1 text-xs" />
+            </div>
+          </div>
+
+          <div class="border-t border-slate-200 pt-3 space-y-2">
+            <label class="flex items-center justify-between text-[11px] font-medium text-slate-800 cursor-pointer">
+              <span>Include Grease Trap (FOG)</span>
+              <input id="inp-grease" type="checkbox" class="rounded-[2px] border-slate-300" />
+            </label>
+            <div id="grease-opts" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1" for="inp-grease-use">Grease Trap Duty</label>
+              <select id="inp-grease-use" class="w-full border px-1.5 py-1 text-xs">
+                <option value="domestic" selected>Domestic Kitchen</option>
+                <option value="commercial">Commercial / Catering</option>
+              </select>
+            </div>
+            <p id="rcc-hint" class="hidden text-[10px] text-blue-800 bg-blue-50 border border-blue-200 rounded-[2px] px-2 py-1">
+              RCC active: Preliminary concrete, formwork &amp; BBS rebar added to Calc Sheet, Drawing &amp; BOQ.
+            </p>
+          </div>
+        </div>
+
+        <!-- PANEL: PERCOLATION TEST -->
+        <div id="side-perc" class="side-panel hidden space-y-3">
+          <div class="p-2.5 bg-white border border-slate-200 rounded-[3px] text-[11px] text-slate-600 leading-snug">
+            Time (s) for water in a 300×300 mm hole to drop 150 mm (75% → 25%). <span class="mono text-slate-900">Vp = avg(t) / 150</span>.
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-0.5" for="hole-1">Hole 1 (s)</label>
+              <input id="hole-1" type="number" min="0" value="5800" class="perc-hole mono w-full border px-2 py-1 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-0.5" for="hole-2">Hole 2 (s)</label>
+              <input id="hole-2" type="number" min="0" value="6100" class="perc-hole mono w-full border px-2 py-1 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-0.5" for="hole-3">Hole 3 (s)</label>
+              <input id="hole-3" type="number" min="0" value="6000" class="perc-hole mono w-full border px-2 py-1 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-0.5" for="hole-4">Hole 4 (opt)</label>
+              <input id="hole-4" type="number" min="0" placeholder="—" class="perc-hole mono w-full border px-2 py-1 text-xs" />
+            </div>
+          </div>
+          <div class="p-3 bg-white border border-slate-200 rounded-[3px] space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-600">Mean Vp</span>
+              <span id="perc-mean-out" class="mono font-bold text-slate-900">39.8 s/mm</span>
+            </div>
+            <div class="h-2.5 w-full bg-slate-200 overflow-hidden relative">
+              <div class="absolute inset-y-0 left-[12.5%] right-[16.7%] bg-emerald-200"></div>
+              <div id="perc-marker" class="absolute inset-y-0 w-1 bg-slate-900" style="left: 33%;"></div>
+            </div>
+            <div class="flex justify-between text-[9px] mono text-slate-500">
+              <span>0</span><span>15</span><span class="text-emerald-700 font-semibold">VALID</span><span>100</span><span>120+</span>
+            </div>
+            <p id="perc-note" class="text-[11px] text-emerald-700 font-medium">Consistent results inside BS 6297 range.</p>
+          </div>
+          <button type="button" id="btn-apply-vp" class="w-full py-1.5 rounded-[3px] text-xs font-semibold text-white brand-bg hover:opacity-90 cursor-pointer">
+            Apply Mean Vp
+          </button>
+        </div>
+
+        <!-- PANEL: FIT MY PLOT -->
+        <div id="side-plot" class="side-panel hidden space-y-3">
+          <p class="text-[11px] text-slate-600 leading-snug">Sweep trench widths (0.30–0.90 m) and leg counts (2–8) to find the most compact layout inside your plot boundary.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="plot-l">Max Length (m)</label>
+              <input id="plot-l" type="number" min="4" max="60" step="0.5" value="22.0" class="mono w-full border px-2 py-1 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="plot-w">Max Width (m)</label>
+              <input id="plot-w" type="number" min="2" max="40" step="0.5" value="10.0" class="mono w-full border px-2 py-1 text-xs" />
+            </div>
+          </div>
+          <button type="button" id="btn-autofit" class="w-full py-1.5 rounded-[3px] text-xs font-semibold text-white brand-bg hover:opacity-90 cursor-pointer">
+            Run Auto-Fit Solver
+          </button>
+          <div id="autofit-result" class="hidden p-2.5 rounded-[3px] border text-[11px] space-y-1"></div>
+        </div>
+
+        <!-- PANEL: SITING -->
+        <div id="side-siting" class="side-panel hidden space-y-2.5">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="sit-bldg">To Buildings (min 15 m)</label>
+            <input id="sit-bldg" type="number" min="0" step="0.5" value="18.0" class="mono w-full border px-2 py-1 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="sit-water">To Watercourse (min 10 m)</label>
+            <input id="sit-water" type="number" min="0" step="0.5" value="15.0" class="mono w-full border px-2 py-1 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="sit-src">To Water Source (min 50 m)</label>
+            <input id="sit-src" type="number" min="0" step="1" value="60.0" class="mono w-full border px-2 py-1 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="sit-wt">Water Table Below Base (min 1.2 m)</label>
+            <input id="sit-wt" type="number" min="0" step="0.1" value="1.5" class="mono w-full border px-2 py-1 text-xs" />
+          </div>
+          <label class="flex items-center gap-2 text-[11px] text-slate-700 cursor-pointer pt-1">
+            <input id="sit-spz1" type="checkbox" class="rounded-[2px] border-slate-300" />
+            Inside Zone 1 SPZ (not allowed)
+          </label>
+          <div class="border-t border-slate-200 pt-2.5 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Levels &amp; Tanker Access</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-600 mb-0.5" for="sit-gl">GL Datum (m)</label>
+                <input id="sit-gl" type="number" step="0.1" value="100.0" class="mono w-full border px-2 py-1 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-600 mb-0.5" for="sit-run">House→Tank (m)</label>
+                <input id="sit-run" type="number" min="1" step="0.5" value="8.0" class="mono w-full border px-2 py-1 text-xs" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-600 mb-0.5" for="sit-slope">Inlet Fall (1:N)</label>
+                <select id="sit-slope" class="w-full border px-1.5 py-1 text-xs">
+                  <option value="40">1:40 (Ø100)</option>
+                  <option value="60" selected>1:60 (Ø100)</option>
+                  <option value="80">1:80 (Ø100/150)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-600 mb-0.5" for="sit-tanker">Tanker Reach (m)</label>
+                <input id="sit-tanker" type="number" min="0" step="1" value="18" class="mono w-full border px-2 py-1 text-xs" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-600 mb-0.5" for="sit-duty">Cover Duty</label>
+                <select id="sit-duty" class="w-full border px-1.5 py-1 text-xs">
+                  <option value="A15" selected>A15 Pedestrian</option>
+                  <option value="B125">B125 Light Vehicle</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL: BRANDING -->
+        <div id="side-brand" class="side-panel hidden space-y-2.5">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-studio">Practice / Studio</label>
+            <input id="br-studio" type="text" value="Anas Umar — Drainage Studio" class="w-full border px-2 py-1 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-eng">Engineer</label>
+              <input id="br-eng" type="text" value="Anas Umar" class="w-full border px-2 py-1 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-lic">Reg. / Title</label>
+              <input id="br-lic" type="text" value="IEng / MICE" class="w-full border px-2 py-1 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-proj">Project Title</label>
+            <input id="br-proj" type="text" value="Rural Dwelling — BS 6297 Foul Drainage" class="w-full border px-2 py-1 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-client">Client</label>
+              <input id="br-client" type="text" value="Sample Client" class="w-full border px-2 py-1 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-ref">Job Ref</label>
+              <input id="br-ref" type="text" value="BS6297-2026-001" class="mono w-full border px-2 py-1 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-rev">Rev</label>
+              <input id="br-rev" type="text" value="A" maxlength="4" class="mono w-full border px-2 py-1 text-xs" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-revnote">Revision Note</label>
+              <input id="br-revnote" type="text" value="Issued for approval" class="w-full border px-2 py-1 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 items-end">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-color">Accent Color</label>
+              <input id="br-color" type="color" value="#1B365D" class="w-full h-7 rounded-[3px] border border-slate-300 cursor-pointer" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-curr">BOQ Currency</label>
+              <select id="br-curr" class="w-full border px-2 py-1 text-xs">
+                <option value="GBP" selected>GBP (£)</option>
+                <option value="NGN">NGN (₦)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="INR">INR (₹)</option>
+                <option value="GHS">GHS (₵)</option>
+                <option value="KES">KES (KSh)</option>
+                <option value="ZAR">ZAR (R)</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 px-2 py-1.5 bg-white border border-slate-200 rounded-[3px] text-[10px]">
+            <span id="fx-status" class="mono text-slate-600 truncate">FX: Built-in base (1 GBP)</span>
+            <button id="btn-refresh-fx" type="button" class="shrink-0 font-semibold brand-text hover:underline cursor-pointer">Refresh</button>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="br-logo">Title Block Logo</label>
+            <input id="br-logo" type="file" accept="image/*" class="w-full text-[10px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded-[3px] file:border file:border-slate-300 file:text-[10px] file:font-semibold file:bg-white file:text-slate-700 hover:file:bg-slate-50" />
+            <button type="button" id="btn-clear-logo" class="hidden mt-1 text-[10px] text-red-600 hover:underline cursor-pointer">Remove logo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inspector Summary Strip -->
+      <div class="shrink-0 border-t border-[#C9CDD4] bg-[#ECEEF2] px-2 py-2 grid grid-cols-3 gap-1 text-center min-w-0">
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-slate-500">Tank Vol.</div>
+          <div id="kpi-tank" class="mono text-[11px] font-bold text-slate-900">3,000 L</div>
+        </div>
+        <div class="border-x border-slate-300">
+          <div class="text-[9px] uppercase tracking-wider text-slate-500">Field Area</div>
+          <div id="kpi-area" class="mono text-[11px] font-bold text-slate-900">50.4 m²</div>
+        </div>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-slate-500">Est. Cost</div>
+          <div id="kpi-cost" class="mono text-[11px] font-bold text-slate-900">£4,820</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT DRAFTING WORKSPACE -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+      <!-- Document Tab Bar -->
+      <div class="no-print shrink-0 bg-[#ECEEF2] border-b border-[#C9CDD4] px-3 pt-1.5 flex items-center justify-between gap-2 overflow-x-auto">
+        <div class="flex items-center gap-0.5 shrink-0">
+          <button type="button" class="tab-btn active px-3 py-1.5 text-[11px] font-semibold text-slate-900 cursor-pointer" data-tab="drawing">Drawing Sheet</button>
+          <button type="button" class="tab-btn px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer" data-tab="iso">3D Cutaway</button>
+          <button type="button" class="tab-btn px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer" data-tab="calc">Calc Sheet</button>
+          <button type="button" class="tab-btn px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer" data-tab="boq">BOQ</button>
+          <button type="button" class="tab-btn px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer" data-tab="client">Client Guide</button>
+        </div>
+        <span id="dwg-legs-pill" class="hidden sm:inline-block mono text-[10px] text-slate-600 pb-1.5 shrink-0">3 legs × 28.0 m</span>
+      </div>
+
+      <!-- Scrollable Paper Space -->
+      <div class="paper-desk flex-1 overflow-auto p-3 sm:p-5 print-full">
+
+        <!-- TAB 1: CAD DRAWING -->
+        <section id="tab-drawing" class="main-panel sheet-paper bg-white border border-slate-300 max-w-[1220px] mx-auto print-full">
+          <div class="cad-grid overflow-hidden">
+            <svg id="svg-drawing" viewBox="0 0 1120 740" class="w-full h-auto block"></svg>
+          </div>
+        </section>
+
+        <!-- TAB 2: 3D ISOMETRIC CUTAWAY -->
+        <section id="tab-iso" class="main-panel hidden sheet-paper bg-white border border-slate-300 max-w-[1100px] mx-auto p-4 print-full">
+          <div class="mb-2 flex items-baseline justify-between border-b border-slate-200 pb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider brand-text">Isometric Underground Cutaway</h2>
+            <span class="mono text-[10px] text-slate-500">NTS — Presentation View</span>
+          </div>
+          <div class="border border-slate-200 bg-gradient-to-b from-slate-50 to-white overflow-hidden">
+            <svg id="svg-iso" viewBox="0 0 1000 500" class="w-full h-auto block"></svg>
+          </div>
+        </section>
+
+        <!-- TAB 3: CALCULATION SHEET -->
+        <section id="tab-calc" class="main-panel hidden sheet-paper bg-white border border-slate-300 max-w-[960px] mx-auto p-6 sm:p-8 print-full space-y-5">
+          <div id="calc-sheet-content"></div>
+        </section>
+
+        <!-- TAB 4: BOQ & COST ESTIMATOR -->
+        <section id="tab-boq" class="main-panel hidden sheet-paper bg-white border border-slate-300 max-w-[960px] mx-auto p-6 sm:p-8 print-full space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h2 class="text-sm font-bold brand-text uppercase tracking-wide">Bill of Quantities &amp; Rate Schedule</h2>
+              <p class="text-[11px] text-slate-500">Edit unit rates directly below — totals and currency conversions update live.</p>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="boq-cont" type="checkbox" checked class="rounded-[2px] border-slate-300" />
+              10% Contingency
+            </label>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="brand-bg text-white text-left">
+                  <th class="p-2.5">Description</th>
+                  <th class="p-2.5">Unit</th>
+                  <th class="p-2.5 text-right">Qty</th>
+                  <th class="p-2.5 text-right w-32">Rate (<span class="curr-sym">£</span>)</th>
+                  <th class="p-2.5 text-right">Amount (<span class="curr-sym">£</span>)</th>
+                </tr>
+              </thead>
+              <tbody id="boq-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: CLIENT GUIDE -->
+        <section id="tab-client" class="main-panel hidden sheet-paper bg-white border border-slate-300 max-w-[900px] mx-auto p-6 sm:p-8 print-full space-y-4">
+          <div id="client-guide-content"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- BOTTOM CAD STATUS BAR -->
+  <footer class="no-print shrink-0 h-6 bg-[#181C20] text-slate-400 border-t border-black/50 px-3 flex items-center justify-between text-[10px] mono select-none">
+    <div class="flex items-center gap-3">
+      <span>STD: BS 6297:2007+A1:2008 / AD H2</span>
+      <span class="hidden sm:inline text-slate-600">|</span>
+      <span class="hidden sm:inline">DXF: AC1009 (R12) • 1:1 METRES</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="hidden sm:inline">Ctrl+S Save Project</span>
+      <span class="text-slate-600">|</span>
+      <span>Auto-saved locally</span>
+    </div>
+  </footer>
+
+  <!-- COMPLIANCE ISSUES MODAL -->
+  <div id="issues-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="bg-white w-full max-w-lg rounded-[4px] border border-slate-300 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="bg-[#181C20] text-white px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="issues-modal-dot" class="w-2 h-2 rounded-full bg-red-400"></span>
+          <h3 id="issues-modal-title" class="text-xs font-semibold tracking-wide uppercase">Compliance Diagnostics</h3>
+        </div>
+        <button id="btn-close-issues" type="button" class="text-slate-300 hover:text-white text-sm font-bold px-1.5 cursor-pointer" aria-label="Close">×</button>
+      </div>
+      <div id="issues-modal-body" class="p-4 overflow-y-auto space-y-2.5 text-xs"></div>
+      <div class="bg-[#ECEEF2] border-t border-slate-200 px-4 py-2 flex items-center justify-between">
+        <button id="btn-view-calc-from-modal" type="button" class="text-[11px] font-semibold brand-text hover:underline cursor-pointer">Open full Calc Sheet →</button>
+        <button id="btn-dismiss-issues" type="button" class="px-3 py-1 rounded-[3px] text-[11px] font-semibold bg-slate-800 text-white hover:bg-slate-700 cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="no-print fixed bottom-9 right-4 z-50 hidden px-3 py-2 rounded-[3px] bg-[#181C20] border border-white/15 text-white text-[11px] font-medium shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // STATE & DEFAULT UNIT RATES
+    // =========================================================================
+    const state = {
+      studio: "Anas Umar — Drainage Studio",
+      engineer: "Anas Umar",
+      licence: "IEng / MICE",
+      project: "Rural Dwelling — BS 6297 Foul Drainage",
+      client: "Sample Client",
+      ref: "BS6297-2026-001",
+      brandColor: "#1B365D",
+      currencyCode: "GBP",
+      currency: "£",
+      unitSystem: "metric",
+      logoDataUrl: "",
+      users: 5,
+      systemType: "septic_tank",
+      vp: 40,
+      trenchWidth: 0.60,
+      trenchSpacing: 2.00,
+      pipeInvert: 0.50,
+      pipeDia: 0.10,
+      gravelBelow: 0.30,
+      gravelAbove: 0.05,
+      wallType: "brick",
+      includeGrease: false,
+      greaseDuty: "domestic",
+      liquidDepth: 1.25,
+      freeboard: 0.30,
+      tankWidth: 1.00,
+      distBuilding: 18.0,
+      distWatercourse: 15.0,
+      distWaterSource: 60.0,
+      waterTableBelow: 1.50,
+      inSpz1: false,
+      standard: "bs6297",
+      customLPerUser: 200,
+      customFieldFactor: 0.25,
+      glDatum: 100.0,
+      inletRunM: 8.0,
+      inletSlopeN: 60,
+      tankerReachM: 18,
+      coverDuty: "A15",
+      revCode: "A",
+      revNote: "Issued for approval",
+      contingency: true,
+      rates: {
+        tankExcav: 28,
+        tankShell: 1450,
+        trenchExcav: 24,
+        gravel: 42,
+        perfPipe: 12,
+        geotextile: 2.5,
+        distBox: 260,
+        covers: 185,
+        topsoilReinst: 10,
+        rccConcrete: 165,
+        rccFormwork: 34,
+        rccRebar: 1.85,
+        greaseTrap: 420
+      }
+    };
+
+    const PRESETS = {
+      cottage:  { users: 4, vp: 35, trenchWidth: 0.60, trenchSpacing: 2.00, systemType: "septic_tank", wallType: "brick" },
+      rural5:   { users: 5, vp: 40, trenchWidth: 0.60, trenchSpacing: 2.00, systemType: "septic_tank", wallType: "brick" },
+      large8:   { users: 8, vp: 30, trenchWidth: 0.60, trenchSpacing: 2.00, systemType: "septic_tank", wallType: "concrete" },
+      holiday10:{ users: 10, vp: 45, trenchWidth: 0.75, trenchSpacing: 2.00, systemType: "septic_tank", wallType: "concrete" },
+      tightpkg: { users: 6, vp: 50, trenchWidth: 0.90, trenchSpacing: 1.20, systemType: "package_plant", wallType: "concrete" }
+    };
+
+    const CURR_SYMBOLS = {
+      GBP: "£", NGN: "₦", USD: "$", EUR: "€", INR: "₹", GHS: "₵", KES: "KSh ", ZAR: "R"
+    };
+    // Approximate fallback rates per 1 GBP (used only if live FX fetch fails)
+    let fxRatesPerGBP = {
+      GBP: 1.0, NGN: 1950, USD: 1.27, EUR: 1.17, INR: 106, GHS: 19.5, KES: 164, ZAR: 23.2
+    };
+    let fxIsLive = false;
+
+    async function fetchLiveFX(showFeedback) {
+      const statusEl = document.getElementById("fx-status");
+      if (statusEl) statusEl.textContent = "FX: Fetching live rates…";
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/GBP");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && data.rates && data.rates.USD && data.rates.NGN) {
+          Object.keys(CURR_SYMBOLS).forEach(code => {
+            if (typeof data.rates[code] === "number") fxRatesPerGBP[code] = data.rates[code];
+          });
+          fxIsLive = true;
+          const curRate = fxRatesPerGBP[state.currencyCode] || 1;
+          if (statusEl) statusEl.textContent = `FX live: 1 GBP = ${curRate.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${state.currencyCode}`;
+          if (showFeedback) showToast("Live exchange rates updated");
+          return true;
+        }
+        throw new Error("Malformed response");
+      } catch (e) {
+        fxIsLive = false;
+        const curRate = fxRatesPerGBP[state.currencyCode] || 1;
+        if (statusEl) statusEl.textContent = `FX offline est.: 1 GBP ≈ ${curRate.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${state.currencyCode}`;
+        if (showFeedback) showToast("Offline — using fallback FX estimates");
+        return false;
+      }
+    }
+
+    function convertAllRates(fromCode, toCode) {
+      const rFrom = fxRatesPerGBP[fromCode] || 1;
+      const rTo = fxRatesPerGBP[toCode] || 1;
+      const factor = rTo / rFrom;
+      Object.keys(state.rates).forEach(k => {
+        const v = state.rates[k] * factor;
+        state.rates[k] = v >= 100 ? Math.round(v) : Number(v.toFixed(2));
+      });
+    }
+
+    // Central unit conversion & formatting module (canonical internal state is SI: m, m², m³, L, kg, L/day, s/mm).
+    // Display toggle "imperial" renders explicitly named US Customary units (ft, in, ft², ft³, US gal, lb, min/in).
+    const UNIT_FACTORS = Object.freeze({
+      M_TO_FT: 3.28084,
+      M_TO_IN: 39.3701,
+      M2_TO_FT2: 10.7639,
+      L_TO_USGAL: 0.264172,
+      M3_TO_FT3: 35.3147,
+      KG_TO_LB: 2.20462,
+      SMM_TO_MININ: 25.4 / 60
+    });
+    const isUSCustomary = (unitSystem) => (unitSystem || state.unitSystem) === "imperial";
+    const isValidNum = (v) => typeof v === "number" && Number.isFinite(v);
+
+    function fmtLen(m, dec = 2, unitSystem) {
+      if (!isValidNum(m)) return "N/V";
+      return isUSCustomary(unitSystem)
+        ? `${(m * UNIT_FACTORS.M_TO_FT).toFixed(dec)} ft`
+        : `${m.toFixed(dec)} m`;
+    }
+    function fmtShortLen(m, dec = 1, unitSystem) {
+      if (!isValidNum(m)) return "N/V";
+      return isUSCustomary(unitSystem)
+        ? `${(m * UNIT_FACTORS.M_TO_IN).toFixed(dec)} in`
+        : `${(m * 1000).toFixed(0)} mm`;
+    }
+    function fmtArea(m2, dec = 1, unitSystem) {
+      if (!isValidNum(m2)) return "N/V";
+      return isUSCustomary(unitSystem)
+        ? `${(m2 * UNIT_FACTORS.M2_TO_FT2).toFixed(dec)} ft²`
+        : `${m2.toFixed(dec)} m²`;
+    }
+    function fmtVolL(litres, unitSystem) {
+      if (!isValidNum(litres)) return "N/V";
+      return isUSCustomary(unitSystem)
+        ? `${Math.round(litres * UNIT_FACTORS.L_TO_USGAL).toLocaleString()} US gal`
+        : `${Math.round(litres).toLocaleString()} L`;
+    }
+    function fmtVolM3(m3, dec = 2, unitSystem) {
+      if (!isValidNum(m3)) return "N/V";
+      return isUSCustomary(unitSystem)
+        ? `${(m3 * UNIT_FACTORS.M3_TO_FT3).toFixed(dec)} ft³`
+        : `${m3.toFixed(dec)} m³`;
+    }
+    function fmtFlowLpd(lpd, unitSystem) {
+      if (!isValidNum(lpd)) return "N/V";
+      return isUSCustomary(unitSystem)
+        ? `${Math.round(lpd * UNIT_FACTORS.L_TO_USGAL).toLocaleString()} US gal/d`
+        : `${(lpd / 1000).toFixed(2)} m³/d`;
+    }
+    function fmtPerc(vpSMm, dec = 1, unitSystem) {
+      if (!isValidNum(vpSMm)) return "N/V";
+      return isUSCustomary(unitSystem)
+        ? `${(vpSMm * UNIT_FACTORS.SMM_TO_MININ).toFixed(dec)} min/in`
+        : `${vpSMm.toFixed(dec)} s/mm`;
+    }
+    function fmtMassKg(kg, dec = 1, unitSystem) {
+      if (!isValidNum(kg)) return "N/V";
+      return isUSCustomary(unitSystem)
+        ? `${(kg * UNIT_FACTORS.KG_TO_LB).toFixed(dec)} lb`
+        : `${kg.toFixed(dec)} kg`;
+    }
+    function getFlowPerPersonLpd(standard) {
+      return standard === "is2470" ? 135 : 150;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // SECURITY, SCHEMA VALIDATION & STANDARDS REGISTRY (v2.0 VALIDATED CORE)
+    // =========================================================================
+    const APP_VERSION = "2.3.0-preliminary";
+    const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
+    const SAFE_LOGO_RE = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i;
+    const ALLOWED_STANDARDS = ["bs6297", "is2470", "custom"];
+    const ALLOWED_SYSTEMS = ["septic_tank", "package_plant"];
+    const ALLOWED_WALLS = ["brick", "concrete"];
+    const ALLOWED_CURRENCIES = ["GBP", "NGN", "USD", "EUR", "INR", "GHS", "KES", "ZAR"];
+    const ALLOWED_DUTIES = ["A15", "B125"];
+    const ALLOWED_UNITS = ["metric", "imperial"];
+
+    const STANDARDS_REGISTRY = {
+      bs6297: {
+        id: "bs6297",
+        label: "BS 6297:2007+A1:2008 / AD H2 (2015)",
+        jurisdiction: "England & Wales (verify local nation rules)",
+        vpMin: 15,
+        vpMax: 100,
+        vpClause: "BS 6297:2007+A1:2008 (verify licensed edition clause)",
+        minClearSpacingM: 2.0,
+        spacingClause: "AD H2 §1.42 (2.0 m); BS 6297 §6.7 (>1.0 m)",
+        maxLegLenM: 30.0,
+        trenchWidthMinM: 0.30,
+        trenchWidthMaxM: 0.90,
+        pipeInvertMinM: 0.20,
+        pipeInvertMaxM: 0.70,
+        distBuildingMinM: 15.0,
+        distWatercourseMinM: 10.0,
+        distWaterSourceMinM: 50.0,
+        waterTableClearMinM: 1.20,
+        tankerReachMaxM: 30.0,
+        septicFieldFactor: 0.25,
+        pkgFieldFactor: 0.20,
+        gbrDailyFlowLimitM3: 2.0,
+        en12566MaxPE: 50,
+        bs6297MaxPE: 250,
+        validated: true
+      },
+      is2470: {
+        id: "is2470",
+        label: "IS 2470 (Part 1 & 2) — Preliminary / Not Fully Validated",
+        jurisdiction: "India (BIS — verify current edition)",
+        vpMin: null,
+        vpMax: null,
+        vpClause: "IS 2470 Part 2 — verify licensed BIS tables",
+        minClearSpacingM: 2.0,
+        spacingClause: "Verify IS 2470 Part 2",
+        maxLegLenM: 30.0,
+        trenchWidthMinM: 0.30,
+        trenchWidthMaxM: 0.90,
+        pipeInvertMinM: 0.20,
+        pipeInvertMaxM: 0.70,
+        distBuildingMinM: null,
+        distWatercourseMinM: null,
+        distWaterSourceMinM: null,
+        waterTableClearMinM: 1.20,
+        tankerReachMaxM: 30.0,
+        septicFieldFactor: null,
+        pkgFieldFactor: null,
+        validated: false
+      },
+      custom: {
+        id: "custom",
+        label: "Custom Local Parameters — User Verified",
+        jurisdiction: "User-defined jurisdiction",
+        vpMin: 15,
+        vpMax: 100,
+        vpClause: "User-supplied threshold",
+        minClearSpacingM: 1.0,
+        spacingClause: "User-supplied threshold",
+        maxLegLenM: 30.0,
+        trenchWidthMinM: 0.30,
+        trenchWidthMaxM: 0.90,
+        pipeInvertMinM: 0.20,
+        pipeInvertMaxM: 0.70,
+        distBuildingMinM: 15.0,
+        distWatercourseMinM: 10.0,
+        distWaterSourceMinM: 50.0,
+        waterTableClearMinM: 1.20,
+        tankerReachMaxM: 30.0,
+        septicFieldFactor: null,
+        pkgFieldFactor: null,
+        validated: false
+      }
+    };
+
+    function sanitizeBrandColor(c) {
+      return (typeof c === "string" && HEX_COLOR_RE.test(c.trim())) ? c.trim() : "#1B365D";
+    }
+
+    function isFinitePos(v) {
+      return typeof v === "number" && Number.isFinite(v) && v > 0;
+    }
+
+    function isFiniteNonNeg(v) {
+      return typeof v === "number" && Number.isFinite(v) && v >= 0;
+    }
+
+    function validateProjectInputs(s) {
+      const errors = [];
+      if (!s || typeof s !== "object") return { valid: false, errors: ["Project object is invalid."] };
+      if (!ALLOWED_STANDARDS.includes(s.standard)) errors.push(`Invalid standard enum: ${s.standard}`);
+      if (!ALLOWED_SYSTEMS.includes(s.systemType)) errors.push(`Invalid systemType enum: ${s.systemType}`);
+      if (!ALLOWED_WALLS.includes(s.wallType)) errors.push(`Invalid wallType enum: ${s.wallType}`);
+      if (!ALLOWED_CURRENCIES.includes(s.currencyCode || "GBP")) errors.push(`Unsupported currencyCode: ${s.currencyCode}`);
+      if (!ALLOWED_DUTIES.includes(s.coverDuty || "A15")) errors.push(`Invalid coverDuty: ${s.coverDuty}`);
+      if (!ALLOWED_UNITS.includes(s.unitSystem || "metric")) errors.push(`Invalid unitSystem: ${s.unitSystem}`);
+      if (!Number.isInteger(s.users) || s.users < 1 || s.users > 250) errors.push(`Population (users) must be an integer 1..250 (got ${s.users}).`);
+      if (!isFinitePos(s.vp)) errors.push(`Vp must be a finite positive number (got ${s.vp}).`);
+      if (!isFinitePos(s.trenchWidth)) errors.push(`Trench width must be a finite positive number (got ${s.trenchWidth}).`);
+      if (!isFinitePos(s.trenchSpacing)) errors.push(`Trench spacing must be a finite positive number (got ${s.trenchSpacing}).`);
+      if (!isFinitePos(s.pipeInvert)) errors.push(`Pipe invert depth must be finite positive (got ${s.pipeInvert}).`);
+      if (!isFinitePos(s.liquidDepth)) errors.push(`Liquid depth must be finite positive (got ${s.liquidDepth}).`);
+      if (!isFiniteNonNeg(s.distBuilding)) errors.push(`Distance to buildings must be non-negative.`);
+      if (!isFiniteNonNeg(s.distWatercourse)) errors.push(`Distance to watercourse must be non-negative.`);
+      if (!isFiniteNonNeg(s.distWaterSource)) errors.push(`Distance to water source must be non-negative.`);
+      if (!isFiniteNonNeg(s.waterTableBelow)) errors.push(`Water table clearance must be non-negative.`);
+      if (!isFinitePos(s.freeboard)) errors.push(`Tank freeboard must be a finite positive number (got ${s.freeboard}).`);
+      if (!isFinitePos(s.pipeDia)) errors.push(`Pipe diameter (pipeDia) must be a finite positive number (got ${s.pipeDia}).`);
+      if (!isFiniteNonNeg(s.gravelBelow)) errors.push(`Gravel bed below pipe (gravelBelow) must be finite non-negative (got ${s.gravelBelow}).`);
+      if (!isFiniteNonNeg(s.gravelAbove)) errors.push(`Gravel cover above pipe (gravelAbove) must be finite non-negative (got ${s.gravelAbove}).`);
+      if (!isFinitePos(s.tankWidth)) errors.push(`Tank width (tankWidth) must be a finite positive number (got ${s.tankWidth}).`);
+      if (typeof s.glDatum !== "number" || !Number.isFinite(s.glDatum)) errors.push(`GL datum (glDatum) must be a finite number (got ${s.glDatum}).`);
+      if (!isFinitePos(s.inletRunM)) errors.push(`Inlet run length (inletRunM) must be a finite positive number (got ${s.inletRunM}).`);
+      if (!isFinitePos(s.inletSlopeN)) errors.push(`Inlet slope denominator (inletSlopeN) must be a finite positive number (got ${s.inletSlopeN}).`);
+      if (!isFiniteNonNeg(s.tankerReachM)) errors.push(`Tanker reach (tankerReachM) must be finite non-negative (got ${s.tankerReachM}).`);
+      if (s.standard === "custom") {
+        if (!isFinitePos(s.customLPerUser) || s.customLPerUser < 50 || s.customLPerUser > 2000) {
+          errors.push(`Custom tank L/user must be 50..2000 (got ${s.customLPerUser}).`);
+        }
+        if (!isFinitePos(s.customFieldFactor) || s.customFieldFactor < 0.05 || s.customFieldFactor > 1.0) {
+          errors.push(`Custom field factor must be 0.05..1.00 (got ${s.customFieldFactor}).`);
+        }
+      }
+      if (s.rates && typeof s.rates === "object") {
+        Object.keys(s.rates).forEach(k => {
+          if (!isFiniteNonNeg(s.rates[k])) errors.push(`BOQ rate '${k}' must be a finite non-negative number (got ${s.rates[k]}).`);
+        });
+      }
+      if (s.brandColor !== undefined && !HEX_COLOR_RE.test(String(s.brandColor))) {
+        errors.push(`Invalid brandColor format (must be #RRGGBB hex).`);
+      }
+      if (s.logoDataUrl && !SAFE_LOGO_RE.test(String(s.logoDataUrl))) {
+        errors.push(`Logo must be a valid PNG, JPEG, or WebP data URI (SVG/scripts blocked).`);
+      }
+      return { valid: errors.length === 0, errors };
+    }
+
+    // =========================================================================
+    // ENGINEERING ENGINE (BS 6297:2007+A1:2008 & APPROVED DOC H2)
+    // =========================================================================
+    function runDesign(rawState) {
+      const validation = validateProjectInputs(rawState);
+      if (!validation.valid) {
+        return {
+          valid: false,
+          status: "FAIL",
+          errors: validation.errors,
+          design: null
+        };
+      }
+      const design = computeDesign(rawState);
+      return {
+        valid: true,
+        status: design.overallStatus,
+        errors: [],
+        design
+      };
+    }
+
+    function computeDesign(s) {
+      const rule = STANDARDS_REGISTRY[s.standard] || STANDARDS_REGISTRY.bs6297;
+      const extraUsers = Math.max(0, s.users - 4);
+      let reqCapL;
+      let stdLabel = "BS 6297:2007+A1:2008 / AD H2";
+      let is2470Breakdown = null;
+      if (s.standard === "is2470") {
+        // IS 2470 Part 1 component breakdown (verify exact licensed BIS tables before approval)
+        const flowLpd = 135; // L/person/day domestic basis
+        const detentionDays = 1.5; // 24–48 h detention window
+        const sludgePerPersonM3 = 0.033; // m³/person/yr preliminary digestion/storage (1-yr clean)
+        const qDetL = s.users * flowLpd * detentionDays;
+        const vSludgeL = s.users * sludgePerPersonM3 * 1000;
+        is2470Breakdown = { flowLpd, detentionDays, sludgePerPersonM3, qDetL, vSludgeL };
+        reqCapL = Math.max(1000, Math.round(qDetL + vSludgeL));
+        stdLabel = "IS 2470 (Part 1 & 2) — Domestic (Verify BIS Ed.)";
+      } else if (s.standard === "custom") {
+        reqCapL = Math.max(1000, Math.round(s.users * (s.customLPerUser || 200)));
+        stdLabel = `Custom (${s.customLPerUser || 200} L/p, f=${s.customFieldFactor || 0.25})`;
+      } else {
+        reqCapL = 2700 + 180 * extraUsers;
+      }
+      const wallT = s.wallType === "brick" ? 0.22 : 0.15;
+      const wallSpec = s.wallType === "brick"
+        ? "220 mm Class B Engineering Brick, 1:3 cement-sand mortar"
+        : "150 mm In-Situ Reinforced Concrete (C/25/P)";
+      // Auto-scale internal width for larger populations so L:W stays balanced (2:1 to 3.5:1)
+      const idealW = Math.sqrt((reqCapL / 1000) / (2.5 * s.liquidDepth));
+      const innerW = Math.max(0.90, s.tankWidth, Math.ceil(idealW * 20) / 20);
+      const minFluidL = (reqCapL / 1000) / (innerW * s.liquidDepth);
+      let fluidL = Math.ceil(Math.max(minFluidL, 2.0 * innerW) * 10) / 10;
+      const c1L = Math.round((fluidL * 2 / 3) * 20) / 20;
+      let c2L = Math.round((fluidL - c1L) * 1000) / 1000;
+      if (c2L < 0.60) {
+        c2L = 0.60;
+        fluidL = Math.round((c1L + c2L) * 1000) / 1000;
+      }
+      const provCapL = fluidL * innerW * s.liquidDepth * 1000;
+      const totalInnerL = c1L + wallT + c2L;
+      const outerL = totalInnerL + 2 * wallT;
+      const outerW = innerW + 2 * wallT;
+      const tankTotalDepth = s.liquidDepth + s.freeboard;
+      const lwRatio = fluidL / innerW;
+
+      const factor = s.standard === "custom"
+        ? s.customFieldFactor
+        : (s.systemType === "septic_tank" ? rule.septicFieldFactor : rule.pkgFieldFactor);
+      const fieldFactorValidated = typeof factor === "number" && Number.isFinite(factor);
+      const reqArea = fieldFactorValidated ? s.users * s.vp * factor : null;
+      const reqLen = reqArea !== null ? reqArea / s.trenchWidth : null;
+      const numLegs = reqLen !== null ? Math.max(2, Math.ceil(reqLen / rule.maxLegLenM)) : 0;
+      const legLen = reqLen !== null ? Math.ceil((reqLen / numLegs) * 2) / 2 : 0;
+      const provLen = reqLen !== null ? numLegs * legLen : 0;
+      const provArea = reqLen !== null ? provLen * s.trenchWidth : 0;
+      const fieldL = reqLen !== null ? legLen : 0;
+      const fieldW = reqLen !== null && numLegs > 0 ? numLegs * s.trenchWidth + (numLegs - 1) * s.trenchSpacing : 0;
+
+      const totalTrenchDepth = s.pipeInvert + s.gravelBelow;
+      const gravelHeight = s.gravelBelow + s.pipeDia + s.gravelAbove;
+      const pipeVol = provLen * Math.PI * Math.pow(s.pipeDia / 2, 2);
+      const gravelVol = Math.max(0, provArea * gravelHeight - pipeVol);
+      const gravelTonnes = gravelVol * 1.65;
+      const topsoilVol = Math.max(0, provArea * (totalTrenchDepth - gravelHeight));
+      const trenchExcavVol = provArea * totalTrenchDepth;
+      const tankExcavVol = (outerL + 0.6) * (outerW + 0.6) * (tankTotalDepth + 0.3);
+      const geotextileArea = provLen * (s.trenchWidth + 0.4); // overlap wrap
+
+
+
+      // Daily hydraulic flow & organic load (British Water Flows & Loads: 150 L/p/d, 60 g BOD/p/d)
+      const flowPerPersonLpd = getFlowPerPersonLpd(s.standard);
+      const dailyFlowL = s.users * flowPerPersonLpd;
+      const dailyFlowM3 = dailyFlowL / 1000;
+      const bodLoadKg = s.users * 0.06;
+
+      // Grease Trap Sizing (upstream of septic tank on kitchen line)
+      const greaseCapL = s.includeGrease
+        ? (s.greaseDuty === "commercial"
+            ? Math.max(500, Math.ceil((s.users * 45) / 100) * 100)
+            : Math.max(100, Math.ceil((s.users * 20) / 50) * 50))
+        : 0;
+      const greaseL = greaseCapL > 0 ? Math.max(0.80, Math.round(Math.sqrt(greaseCapL / 500) * 10) / 10) : 0;
+      const greaseW = greaseCapL > 0 ? Math.max(0.55, Math.round((greaseL * 0.65) * 10) / 10) : 0;
+      const greaseDepth = greaseCapL > 0 ? Math.max(0.60, Math.round(((greaseCapL / 1000) / (greaseL * greaseW)) * 20) / 20) : 0;
+
+      // RCC Structural Quantities & Preliminary Bar Bending Schedule (BBS) for in-situ concrete tank
+      const baseT = 0.20, coverT = 0.15;
+      const concBase = (outerL + 0.30) * (outerW + 0.30) * baseT;
+      const concWalls = (2 * (outerL + innerW) * tankTotalDepth * wallT) + (innerW * (tankTotalDepth - 0.12) * wallT);
+      const concCover = outerL * outerW * coverT;
+      const rccConcVol = (concBase + concWalls + concCover) * 1.05; // 5% waste
+      const rccFormworkM2 = 2 * ((outerL + outerW) + (totalInnerL + innerW)) * tankTotalDepth + innerW * tankTotalDepth * 2;
+
+      // Preliminary BBS (T12 @ 200 c/c E.F. walls & base; T12 @ 150 c/c B. + T10 dist. cover)
+      // Mass: T12 = 0.888 kg/m, T10 = 0.617 kg/m
+      const wallPerim = 2 * (outerL + innerW) + innerW;
+      const bbsRows = [
+        { mark: "B1", loc: "Base Slab (T12 @ 200 c/c B/W)", bar: "T12", lenM: outerL + 0.50, qty: Math.ceil((outerW + 0.30) / 0.20) + 1 },
+        { mark: "B2", loc: "Base Slab Cross (T12 @ 200 c/c)", bar: "T12", lenM: outerW + 0.50, qty: Math.ceil((outerL + 0.30) / 0.20) + 1 },
+        { mark: "W1", loc: "Walls Vertical (T12 @ 200 E.F.)", bar: "T12", lenM: tankTotalDepth + 0.45, qty: Math.ceil(wallPerim / 0.20) * 2 },
+        { mark: "W2", loc: "Walls Horiz. (T12 @ 200 E.F.)", bar: "T12", lenM: wallPerim + 1.20, qty: Math.ceil(tankTotalDepth / 0.20) * 2 },
+        { mark: "C1", loc: "Cover Slab Main (T12 @ 150 B.)", bar: "T12", lenM: outerW + 0.20, qty: Math.ceil(outerL / 0.15) + 1 },
+        { mark: "C2", loc: "Cover Slab Dist. (T10 @ 200)", bar: "T10", lenM: outerL + 0.20, qty: Math.ceil(outerW / 0.20) + 1 }
+      ];
+      let rccRebarKg = 0;
+      bbsRows.forEach(r => {
+        const unitMass = r.bar === "T12" ? 0.888 : 0.617;
+        r.totalLen = r.lenM * r.qty;
+        r.massKg = r.totalLen * unitMass;
+        rccRebarKg += r.massKg;
+      });
+      rccRebarKg *= 1.07; // 7% laps & hooks
+
+      // Preliminary Buoyancy / Flotation Check (empty tank, groundwater at assumed head)
+      // Base + walls + cover concrete unit weight = 24 kN/m³, water = 9.81 kN/m³
+      const tankSelfWeightKN = (concBase + concWalls + concCover) * 24.0;
+      const submergedDepthM = Math.max(0.0, (tankTotalDepth + baseT) - Math.max(0, s.waterTableBelow));
+      const upliftForceKN = (outerL + 0.30) * (outerW + 0.30) * submergedDepthM * 9.81;
+      const flotationFoS = upliftForceKN > 0.01 ? tankSelfWeightKN / upliftForceKN : 99.9;
+      const flotationOk = flotationFoS >= 1.15;
+
+      const checks = [
+        { id: "STD-VALID", item: "Design Standard Validation", req: "Verified rule set", actual: rule.label, status: rule.validated ? "PASS" : "REVIEW", ok: rule.validated },
+        { id: "SYS-PKG", item: "Treatment System Workflow", req: "Septic tank (or certified pkg. plant)", actual: s.systemType === "septic_tank" ? "Septic Tank" : "Package Plant (needs cert.)", status: s.systemType === "septic_tank" ? "PASS" : "REVIEW", ok: s.systemType === "septic_tank" },
+        { id: "PERC-VP", item: "Percolation Value (Vp)", req: rule.vpMin !== null ? `${rule.vpMin} to ${rule.vpMax} s/mm` : "Verify BIS IS 2470 Part 2", actual: `${s.vp.toFixed(1)} s/mm`, status: rule.vpMin === null ? "REVIEW" : ((s.vp >= rule.vpMin && s.vp <= rule.vpMax) ? "PASS" : "FAIL"), ok: rule.vpMin !== null && s.vp >= rule.vpMin && s.vp <= rule.vpMax },
+        { id: "TANK-CAP", item: "Tank Operating Capacity", req: `>= ${reqCapL.toLocaleString()} L`, actual: `${Math.round(provCapL).toLocaleString()} L`, status: provCapL >= reqCapL ? "PASS" : "FAIL", ok: provCapL >= reqCapL },
+        { id: "TANK-LW", item: "Tank L:W Ratio", req: "2.0:1 to 4.0:1", actual: `${lwRatio.toFixed(2)}:1`, status: (lwRatio >= 2.0 && lwRatio <= 4.0) ? "PASS" : "FAIL", ok: lwRatio >= 2.0 && lwRatio <= 4.0 },
+        { id: "DF-AREA", item: "Drainage Field Floor Area", req: reqArea !== null ? `>= ${reqArea.toFixed(1)} m²` : "Verify IS 2470 Part 2", actual: reqArea !== null ? `${provArea.toFixed(1)} m²` : "NOT VALIDATED", status: reqArea !== null ? (provArea >= reqArea ? "PASS" : "FAIL") : "REVIEW", ok: reqArea !== null && provArea >= reqArea },
+        { id: "TR-WIDTH", item: "Trench Width", req: `${rule.trenchWidthMinM.toFixed(2)} to ${rule.trenchWidthMaxM.toFixed(2)} m`, actual: `${s.trenchWidth.toFixed(2)} m`, status: (s.trenchWidth >= rule.trenchWidthMinM && s.trenchWidth <= rule.trenchWidthMaxM) ? "PASS" : "FAIL", ok: s.trenchWidth >= rule.trenchWidthMinM && s.trenchWidth <= rule.trenchWidthMaxM },
+        { id: "TR-LEG", item: "Max Single Trench Leg", req: `<= ${rule.maxLegLenM.toFixed(1)} m`, actual: reqLen !== null ? `${legLen.toFixed(1)} m (${numLegs} legs)` : "NOT VALIDATED", status: reqLen !== null ? (legLen <= rule.maxLegLenM ? "PASS" : "FAIL") : "REVIEW", ok: reqLen !== null && legLen <= rule.maxLegLenM },
+        { id: "TR-SPACE", item: "Trench Clear Spacing", req: `>= ${rule.minClearSpacingM.toFixed(1)} m (${rule.spacingClause})`, actual: `${s.trenchSpacing.toFixed(2)} m`, status: s.trenchSpacing >= rule.minClearSpacingM ? "PASS" : "FAIL", ok: s.trenchSpacing >= rule.minClearSpacingM },
+        { id: "PIPE-INV", item: "Pipe Invert Depth", req: `${rule.pipeInvertMinM.toFixed(2)} to ${rule.pipeInvertMaxM.toFixed(2)} m below GL`, actual: `${s.pipeInvert.toFixed(2)} m`, status: (s.pipeInvert >= rule.pipeInvertMinM && s.pipeInvert <= rule.pipeInvertMaxM) ? "PASS" : "FAIL", ok: s.pipeInvert >= rule.pipeInvertMinM && s.pipeInvert <= rule.pipeInvertMaxM },
+        { id: "SET-BLDG", item: "Distance to Buildings", req: rule.distBuildingMinM !== null ? `>= ${rule.distBuildingMinM.toFixed(1)} m` : "Verify local rule", actual: `${s.distBuilding.toFixed(1)} m`, status: rule.distBuildingMinM === null ? "REVIEW" : (s.distBuilding >= rule.distBuildingMinM ? "PASS" : "FAIL"), ok: rule.distBuildingMinM !== null && s.distBuilding >= rule.distBuildingMinM },
+        { id: "SET-WC", item: "Distance to Watercourse", req: rule.distWatercourseMinM !== null ? `>= ${rule.distWatercourseMinM.toFixed(1)} m` : "Verify local rule", actual: `${s.distWatercourse.toFixed(1)} m`, status: rule.distWatercourseMinM === null ? "REVIEW" : (s.distWatercourse >= rule.distWatercourseMinM ? "PASS" : "FAIL"), ok: rule.distWatercourseMinM !== null && s.distWatercourse >= rule.distWatercourseMinM },
+        { id: "SET-SRC", item: "Distance to Water Source", req: rule.distWaterSourceMinM !== null ? `>= ${rule.distWaterSourceMinM.toFixed(0)} m (no SPZ1)` : "Verify local protection zone", actual: `${s.distWaterSource.toFixed(1)} m / SPZ1: ${s.inSpz1 ? "Yes" : "No"}`, status: rule.distWaterSourceMinM === null ? "REVIEW" : ((s.distWaterSource >= rule.distWaterSourceMinM && !s.inSpz1) ? "PASS" : "FAIL"), ok: rule.distWaterSourceMinM !== null && s.distWaterSource >= rule.distWaterSourceMinM && !s.inSpz1 },
+        { id: "GW-CLR", item: "Water Table Clearance", req: `>= ${rule.waterTableClearMinM.toFixed(2)} m below trench`, actual: `${s.waterTableBelow.toFixed(2)} m`, status: s.waterTableBelow >= rule.waterTableClearMinM ? "PASS" : "FAIL", ok: s.waterTableBelow >= rule.waterTableClearMinM },
+        { id: "TANKER", item: "Tanker Hose Reach", req: `<= ${rule.tankerReachMaxM.toFixed(1)} m from access`, actual: `${s.tankerReachM.toFixed(1)} m`, status: s.tankerReachM <= rule.tankerReachMaxM ? "PASS" : "FAIL", ok: s.tankerReachM <= rule.tankerReachMaxM }
+      ];
+      if (s.wallType === "concrete") {
+        checks.push({ id: "STR-RCC", item: "RCC Structural Verification", req: "Verified calc (BS EN 1992-3)", actual: "Preliminary BBS only", status: "REVIEW", ok: false },
+          { id: "STR-FLOAT", item: "Empty-Tank Flotation Check (Prelim.)", req: "FoS >= 1.15", actual: upliftForceKN > 0.01 ? `FoS = ${flotationFoS.toFixed(2)}` : "No uplift head", status: flotationOk ? "PASS" : "FAIL", ok: flotationOk });
+      }
+      if (s.includeGrease && s.greaseDuty === "commercial") {
+        checks.push({ id: "GT-COMM", item: "Commercial Grease Trap Sizing", req: "BS EN 1825 flow/fixture calc", actual: `${greaseCapL} L (est.)`, status: "REVIEW", ok: false });
+      }
+      const failCount = checks.filter(c => c.status === "FAIL").length;
+      const reviewCount = checks.filter(c => c.status === "REVIEW").length;
+      const overallStatus = failCount > 0 ? "FAIL" : (reviewCount > 0 ? "REVIEW" : "PASS");
+
+      // Regulatory / Engineering scope advisories (UK + EU / International standards)
+      const advisories = [];
+      if (s.standard === "bs6297" && dailyFlowM3 > rule.gbrDailyFlowLimitM3) {
+        advisories.push({
+          level: "permit",
+          title: "Environmental Permit Required (England GBR > 2 m³/day)",
+          detail: `Estimated flow is ${dailyFlowM3.toFixed(2)} m³/day (${s.users} PE × 150 L/d). Above 2 m³/day (~13 PE), discharge to ground falls outside General Binding Rules and requires a permit (or local authority/regulator consent internationally).`
+        });
+      }
+      if (s.standard === "bs6297" && s.users > rule.en12566MaxPE) {
+        advisories.push({
+          level: "scope",
+          title: "Exceeds BS EN 12566 Small-System Limit (50 PE)",
+          detail: `At ${s.users} PE, prefabricated septic tanks / package plants under BS EN 12566 no longer cover this scale. Refer to BS EN 12255 (larger wastewater treatment works) and specialist civil/process design.`
+        });
+      }
+      if (innerW > 1.20) {
+        advisories.push({
+          level: "detail",
+          title: "Twin Inlets / Crested Weir Recommended (Width > 1,200 mm)",
+          detail: `Tank internal width is ${innerW.toFixed(2)} m (> 1.20 m). Per legacy BS 6297:1983, provide twin inlets or a crested weir to prevent short-circuiting across the wider chamber.`
+        });
+      }
+      if (provLen > 200) {
+        advisories.push({
+          level: "detail",
+          title: "Large Drainage Field (> 200 m trench)",
+          detail: `Total trench length is ${provLen.toFixed(1)} m (${numLegs} legs). Consider switching to a package treatment plant (0.20 factor), dosed/pressurized distribution, or splitting into alternating duty/standby fields.`
+        });
+      }
+
+      // Hydraulic Invert Levels (IL) chain (m relative to GL datum)
+      const houseIL = s.glDatum - 0.35; // typical minimum cover at house stub
+      const fallInlet = s.inletRunM / Math.max(20, s.inletSlopeN);
+      const gtIL = s.includeGrease ? houseIL - (fallInlet * 0.45) : null;
+      const tankInIL = houseIL - fallInlet;
+      const tankOutIL = tankInIL - 0.05; // 50 mm drop across tank
+      const distBoxIL = tankOutIL - (1.8 / 200);
+      const fieldStartIL = Math.min(distBoxIL - (1.6 / 200), s.glDatum - s.pipeInvert);
+      const levelProfile = [
+        { node: "House Foul Stub", dist: "0.0 m", il: houseIL, cover: s.glDatum - houseIL, note: `Ø100 mm @ 1:${s.inletSlopeN}` }
+      ];
+      if (s.includeGrease) {
+        levelProfile.push({ node: "Grease Trap (FOG)", dist: `${(s.inletRunM * 0.45).toFixed(1)} m`, il: gtIL, cover: s.glDatum - gtIL, note: `${greaseCapL} L chamber` });
+      }
+      levelProfile.push(
+        { node: "Septic Tank Inlet", dist: `${s.inletRunM.toFixed(1)} m`, il: tankInIL, cover: s.glDatum - tankInIL, note: `Drop ${Math.round(fallInlet * 1000)} mm` },
+        { node: "Septic Tank Outlet", dist: `${(s.inletRunM + outerL).toFixed(1)} m`, il: tankOutIL, cover: s.glDatum - tankOutIL, note: "50 mm drop across tank" },
+        { node: "Distribution Box", dist: `${(s.inletRunM + outerL + 1.8).toFixed(1)} m`, il: distBoxIL, cover: s.glDatum - distBoxIL, note: "Outlet ≤ 1:200" },
+        { node: "Drainage Field Start", dist: `${(s.inletRunM + outerL + 3.4).toFixed(1)} m`, il: fieldStartIL, cover: s.glDatum - fieldStartIL, note: "Perforated pipes ≤ 1:200" }
+      );
+
+      // Manhole / Chamber & Cover Schedule
+      const chambers = [];
+      if (s.includeGrease) {
+        chambers.push({ id: "GT-1", name: "Grease Trap", size: `${greaseL.toFixed(2)}×${greaseW.toFixed(2)} m`, depth: greaseDepth.toFixed(2), cover: `${s.coverDuty} (450×450)` });
+      }
+      chambers.push(
+        { id: "ST-C1", name: "Septic Tank Ch. 1", size: `${c1L.toFixed(2)}×${innerW.toFixed(2)} m`, depth: tankTotalDepth.toFixed(2), cover: `${s.coverDuty} (600×600)` },
+        { id: "ST-C2", name: "Septic Tank Ch. 2", size: `${c2L.toFixed(2)}×${innerW.toFixed(2)} m`, depth: tankTotalDepth.toFixed(2), cover: `${s.coverDuty} (600×600)` },
+        { id: "DB-1", name: "Distribution Box", size: "0.70×0.70 m", depth: Math.max(0.60, s.glDatum - distBoxIL + 0.15).toFixed(2), cover: `${s.coverDuty} (600×600)` }
+      );
+
+      return {
+        stdLabel, levelProfile, chambers,
+        reqCapL, provCapL, wallT, wallSpec, innerW, fluidL, c1L, c2L, totalInnerL,
+        outerL, outerW, tankTotalDepth, lwRatio, factor, reqArea, reqLen, numLegs,
+        legLen, provLen, provArea, fieldL, fieldW, totalTrenchDepth, gravelHeight,
+        gravelVol, gravelTonnes, topsoilVol, trenchExcavVol, tankExcavVol, geotextileArea,
+        dailyFlowL, dailyFlowM3, bodLoadKg, advisories,
+        greaseCapL, greaseL, greaseW, greaseDepth,
+        is2470Breakdown, rccConcVol, rccFormworkM2, rccRebarKg, bbsRows, tankSelfWeightKN, submergedDepthM, upliftForceKN, flotationFoS, flotationOk,
+        checks, failCount, reviewCount, overallStatus, allPassed: overallStatus === "PASS"
+      };
+    }
+
+    function computeBOQ(d) {
+      const r = state.rates;
+      const shellUnits = state.users <= 5 ? 1 : (1 + (state.users - 5) * 0.12);
+      const items = [
+        { key: "tankExcav", name: "Septic tank pit excavation & spoil cart-away", unit: "m³", qty: d.tankExcavVol, rate: r.tankExcav },
+      ];
+      if (state.wallType === "concrete") {
+        items.push(
+          { key: "rccConcrete", name: "In-situ RCC concrete C/25/P (base, walls, baffle, cover +5%)", unit: "m³", qty: d.rccConcVol, rate: r.rccConcrete },
+          { key: "rccFormwork", name: "Timber/steel formwork to tank walls & cover soffit", unit: "m²", qty: d.rccFormworkM2, rate: r.rccFormwork },
+          { key: "rccRebar", name: "High-yield rebar T10/T12 (incl. 7% laps & hooks, see BBS)", unit: "kg", qty: d.rccRebarKg, rate: r.rccRebar }
+        );
+      } else {
+        items.push(
+          { key: "tankShell", name: "2-chamber tank shell (220mm Eng. brick) & base slab", unit: "item", qty: shellUnits, rate: r.tankShell }
+        );
+      }
+      if (state.includeGrease) {
+        items.push(
+          { key: "greaseTrap", name: `Grease trap / FOG interceptor (${fmtVolL(d.greaseCapL)}, ${state.greaseDuty})`, unit: "nr", qty: 1, rate: r.greaseTrap * (state.greaseDuty === "commercial" ? 1.85 : 1) }
+        );
+      }
+      items.push(
+        { key: "covers", name: "Heavy-duty access covers, dip tees & vent pipe", unit: "set", qty: 1, rate: r.covers },
+        { key: "distBox", name: `Distribution / sampling chamber (${fmtShortLen(0.7, 1)} × ${fmtShortLen(0.7, 1)})`, unit: "nr", qty: 1, rate: r.distBox },
+        { key: "trenchExcav", name: "Drainage field trench excavation", unit: "m³", qty: d.trenchExcavVol, rate: r.trenchExcav },
+        { key: "gravel", name: "Clean 20–50 mm washed shingle / gravel", unit: "tonnes", qty: d.gravelTonnes, rate: r.gravel },
+        { key: "perfPipe", name: `Ø${fmtShortLen(state.pipeDia, 1)} rigid perforated pipe + loop fittings`, unit: "m", qty: d.provLen + d.fieldW * 1.1, rate: r.perfPipe },
+        { key: "geotextile", name: "Permeable geotextile membrane wrap", unit: "m²", qty: d.geotextileArea, rate: r.geotextile },
+        { key: "topsoilReinst", name: "Topsoil backfill, levelling & seeding", unit: "m³", qty: d.topsoilVol, rate: r.topsoilReinst }
+      );
+      const BOQ_US_MAP = {
+        "m":      { unit: "ft",     factor: UNIT_FACTORS.M_TO_FT },
+        "m²":     { unit: "ft²",    factor: UNIT_FACTORS.M2_TO_FT2 },
+        "m³":     { unit: "ft³",    factor: UNIT_FACTORS.M3_TO_FT3 },
+        "kg":     { unit: "lb",     factor: UNIT_FACTORS.KG_TO_LB },
+        "tonnes": { unit: "US ton", factor: 1.10231 }
+      };
+      let sub = 0;
+      const us = isUSCustomary();
+      items.forEach(it => {
+        it.amt = it.qty * it.rate;
+        sub += it.amt;
+        const conv = us ? BOQ_US_MAP[it.unit] : null;
+        it.unitFactor = conv ? conv.factor : 1;
+        it.dispUnit = conv ? conv.unit : it.unit;
+        it.dispQty = it.qty * it.unitFactor;
+        it.dispRate = it.rate / it.unitFactor;
+      });
+      const cont = state.contingency ? sub * 0.10 : 0;
+      return { items, subtotal: sub, contingency: cont, total: sub + cont };
+    }
+
+    // =========================================================================
+    // DETERMINISTIC SVG QR-STYLE REVISION CODE
+    // =========================================================================
+    function buildQRCodeSVG(seedStr, x, y, size, color) {
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const n = 11;
+      const cell = size / n;
+      let out = `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>`;
+      const isFinder = (r, c) => (r < 3 && c < 3) || (r < 3 && c >= n - 3) || (r >= n - 3 && c < 3);
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          let on = false;
+          if (isFinder(r, c)) {
+            const rr = r >= n - 3 ? r - (n - 3) : r;
+            const cc = c >= n - 3 ? c - (n - 3) : c;
+            on = rr === 0 || rr === 2 || cc === 0 || cc === 2 || (rr === 1 && cc === 1);
+          } else {
+            h ^= (r * 31 + c * 17 + 7);
+            h = Math.imul(h, 16777619);
+            on = (h >>> 0) % 2 === 0;
+          }
+          if (on) {
+            out += `<rect x="${(x + c * cell).toFixed(1)}" y="${(y + r * cell).toFixed(1)}" width="${(cell + 0.2).toFixed(1)}" height="${(cell + 0.2).toFixed(1)}" fill="${color}"/>`;
+          }
+        }
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // RENDER 1: LIVE CAD DRAWING SVG
+    // =========================================================================
+    function renderDrawingSVG(d) {
+      const bc = sanitizeBrandColor(state.brandColor);
+      const svg = document.getElementById("svg-drawing");
+      document.getElementById("dwg-legs-pill").textContent = `${d.numLegs} legs × ${fmtLen(d.legLen, 1)} (${fmtArea(d.provArea, 1)})`;
+
+      // PLAN VIEW (top band) — adaptive non-overlapping layout for 2 to 30+ legs
+      const totalPlanM = d.outerL + 1.8 + 0.7 + 1.6 + d.fieldL + 0.8 + 1.2;
+      const totalPlanHM = Math.max(d.fieldW, d.outerW) + 1.2;
+      const scPlan = Math.min(900 / totalPlanM, 232 / totalPlanHM);
+      const fieldBoxH = Math.min(232, Math.max(90, d.fieldW * scPlan));
+      const py0 = 112 + (232 - fieldBoxH) / 2;
+
+      // Guarantee legible tank & distribution chamber spacing regardless of giant field scale
+      const tankDrawW = Math.max(56, d.outerL * scPlan);
+      const tankDrawH = Math.max(28, d.outerW * scPlan);
+      const tankScale = tankDrawW / d.outerL;
+      const tx = 82;
+      const ty = py0 + (fieldBoxH - tankDrawH) / 2;
+      const wtP = Math.max(2.5, d.wallT * tankScale);
+      const midY = ty + tankDrawH / 2;
+      const distX = tx + tankDrawW + 46;
+      const distSz = Math.max(18, Math.min(28, 0.7 * scPlan));
+      const fx0 = distX + distSz + 42;
+      const fieldDrawW = Math.max(220, Math.min(980 - fx0, d.legLen * scPlan));
+      const fxEnd = fx0 + fieldDrawW;
+
+      const maxLegsShown = d.numLegs;
+      const stepY = maxLegsShown > 1 ? (fieldBoxH - 8) / (maxLegsShown - 1) : 0;
+      const rawLegH = Math.max(4, state.trenchWidth * scPlan);
+      const legH = maxLegsShown > 1 ? Math.min(rawLegH, Math.max(2.5, stepY * 0.56)) : Math.max(12, rawLegH);
+      const topPad = (fieldBoxH - ((maxLegsShown - 1) * stepY + legH)) / 2;
+
+      // Decide which leg labels to show so text never collides
+      const showAllLabels = d.numLegs <= 5;
+      const labelStep = d.numLegs <= 5 ? 1 : (d.numLegs <= 10 ? 2 : Math.max(1, d.numLegs - 1));
+
+      let legsSvg = "";
+      for (let i = 0; i < d.numLegs; i++) {
+        const ly = py0 + topPad + i * stepY;
+        const lc = ly + legH / 2;
+        const pipeW = d.numLegs > 12 ? 1.2 : (d.numLegs > 6 ? 1.6 : 2.1);
+        const showLabel = showAllLabels || i === 0 || i === d.numLegs - 1 || (d.numLegs <= 10 && i % labelStep === 0);
+        const labelY = (i === d.numLegs - 1 && !showAllLabels) ? ly + legH + 12 : ly - 4;
+        legsSvg += `
+          <rect x="${fx0}" y="${ly}" width="${fxEnd - fx0}" height="${legH}" fill="#E2E8F0" stroke="#64748B" stroke-width="${d.numLegs > 12 ? 0.5 : 0.9}" stroke-dasharray="${d.numLegs > 12 ? "2,2" : "4,3"}"/>
+          <line x1="${fx0 - 14}" y1="${lc}" x2="${fxEnd + 14}" y2="${lc}" stroke="#1D4ED8" stroke-width="${pipeW}"/>
+          ${showLabel ? `<text x="${(fx0 + fxEnd) / 2}" y="${labelY}" text-anchor="middle" font-size="9.5" fill="${bc}" font-weight="600">Leg ${i + 1}: ${fmtLen(d.legLen, 1)} × ${fmtLen(state.trenchWidth, 2)}</text>` : ""}
+        `;
+      }
+      if (!showAllLabels) {
+        const badgeText = `${d.numLegs} parallel legs × ${fmtLen(d.legLen, 1)} (spacing ${fmtLen(state.trenchSpacing, 2)})`;
+        legsSvg += `
+          <rect x="${(fx0 + fxEnd) / 2 - 125}" y="${py0 - 30}" width="250" height="17" rx="3" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.8"/>
+          <text x="${(fx0 + fxEnd) / 2}" y="${py0 - 18}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${bc}">${badgeText}</text>
+        `;
+      }
+      if (d.numLegs === 0) {
+        legsSvg = `
+          <rect x="${fx0}" y="${py0 + 18}" width="${fxEnd - fx0}" height="${Math.max(54, fieldBoxH - 36)}" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2" stroke-dasharray="5,3"/>
+          <text x="${(fx0 + fxEnd) / 2}" y="${py0 + fieldBoxH / 2 - 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">DRAINAGE FIELD NOT VALIDATED</text>
+          <text x="${(fx0 + fxEnd) / 2}" y="${py0 + fieldBoxH / 2 + 12}" text-anchor="middle" font-size="9" fill="#92400E">Verify dispersion trench sizing to IS 2470 Part 2</text>
+        `;
+      }
+      const firstC = d.numLegs > 0 ? py0 + topPad + legH / 2 : midY;
+      const lastC = d.numLegs > 0 ? py0 + topPad + (d.numLegs - 1) * stepY + legH / 2 : midY;
+
+      // SECTION A-A (bottom left)
+      const scT = Math.min(82, 230 / d.outerL);
+      const sx = 52;
+      const sy = 445;
+      const ow = d.outerL * scT;
+      const wt = d.wallT * scT;
+      const td = d.tankTotalDepth * scT;
+      const ld = state.liquidDepth * scT;
+      const slab = Math.max(10, 0.2 * scT);
+      const cov = Math.max(8, 0.12 * scT);
+      const bX = sx + wt + d.c1L * scT;
+      const glY = sy + 18;
+      const bodyTop = glY + 8;
+      const floorTop = bodyTop + td;
+      const waterY = floorTop - ld;
+
+      // SECTION B-B (bottom center)
+      const scTr = 175;
+      const bx = 465;
+      const bTopY = 465;
+      const bw = Math.min(130, Math.max(70, state.trenchWidth * scTr));
+      const invPx = state.pipeInvert * scTr;
+      const gbPx = state.gravelBelow * scTr;
+      const pdPx = state.pipeDia * scTr;
+      const gaPx = state.gravelAbove * scTr;
+      const gTopY = bTopY + invPx - pdPx - gaPx;
+      const trBotY = bTopY + invPx + gbPx;
+
+      // TITLE BLOCK (bottom right)
+      const tbx = 735, tby = 435, tbw = 355, tbh = 265;
+      const logoMarkup = state.logoDataUrl
+        ? `<image href="${state.logoDataUrl}" x="${tbx + 12}" y="${tby + 48}" width="44" height="44" preserveAspectRatio="xMidYMid meet"/>`
+        : `<rect x="${tbx + 12}" y="${tby + 48}" width="44" height="44" rx="6" fill="${bc}"/><text x="${tbx + 34}" y="${tby + 75}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">AU</text>`;
+
+      svg.innerHTML = `
+        <rect x="14" y="14" width="1092" height="712" fill="none" stroke="${bc}" stroke-width="2"/>
+        <rect x="20" y="20" width="1080" height="700" fill="none" stroke="${bc}" stroke-width="0.7"/>
+
+        <!-- PLAN HEADER -->
+        <text x="38" y="48" font-size="15" font-weight="700" fill="${bc}">PLAN VIEW — SEPTIC TANK, DISTRIBUTION CHAMBER &amp; LOOPED DRAINAGE FIELD</text>
+        <text x="38" y="64" font-size="10.5" fill="#64748B">${esc(d.stdLabel)} • ${state.systemType === "septic_tank" ? "Septic Tank" : "Package Plant (verify cert.)"} • PRELIMINARY — NOT FOR CONSTRUCTION</text>
+
+        <!-- TANK PLAN -->
+        <rect x="${tx}" y="${ty}" width="${tankDrawW}" height="${tankDrawH}" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.4"/>
+        <rect x="${tx + wtP}" y="${ty + wtP}" width="${Math.max(4, d.c1L * tankScale)}" height="${Math.max(8, tankDrawH - 2 * wtP)}" fill="#DBEAFE" stroke="#0F172A" stroke-width="0.9"/>
+        <rect x="${tx + wtP + Math.max(4, d.c1L * tankScale) + wtP}" y="${ty + wtP}" width="${Math.max(4, tankDrawW - 3 * wtP - Math.max(4, d.c1L * tankScale))}" height="${Math.max(8, tankDrawH - 2 * wtP)}" fill="#DBEAFE" stroke="#0F172A" stroke-width="0.9"/>
+        <text x="${tx + tankDrawW / 2}" y="${ty - 11}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${bc}">SEPTIC TANK</text>
+        <text x="${tx + tankDrawW / 2}" y="${ty + tankDrawH + 15}" text-anchor="middle" font-size="9.5" fill="#334155">${fmtLen(d.outerL, 2)} × ${fmtLen(d.outerW, 2)}</text>
+        <text x="${tx + tankDrawW / 2}" y="${ty + tankDrawH + 27}" text-anchor="middle" font-size="9" font-weight="600" fill="${bc}">${fmtVolL(d.provCapL)}</text>
+
+        <!-- PIPES, OPTIONAL GREASE TRAP & DIST BOX -->
+        ${state.includeGrease ? `
+          <line x1="${tx - 58}" y1="${midY}" x2="${tx - 38}" y2="${midY}" stroke="#1D4ED8" stroke-width="2.2"/>
+          <text x="${tx - 61}" y="${midY + 3}" text-anchor="end" font-size="8.5" font-weight="700" fill="#1D4ED8">KIT.</text>
+          <rect x="${tx - 38}" y="${midY - 12}" width="22" height="24" fill="#FEF3C7" stroke="#92400E" stroke-width="1.2"/>
+          <text x="${tx - 27}" y="${midY - 16}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#92400E">G.T.</text>
+          <text x="${tx - 27}" y="${midY + 23}" text-anchor="middle" font-size="7.2" fill="#92400E">${d.greaseCapL}L</text>
+          <line x1="${tx - 16}" y1="${midY}" x2="${tx + wtP + 2}" y2="${midY}" stroke="#1D4ED8" stroke-width="2.4"/>
+        ` : `
+          <line x1="${tx - 24}" y1="${midY}" x2="${tx + wtP + 2}" y2="${midY}" stroke="#1D4ED8" stroke-width="2.6"/>
+          <text x="${tx - 27}" y="${midY + 3}" text-anchor="end" font-size="9" font-weight="700" fill="#1D4ED8">INLET</text>
+        `}
+        <line x1="${tx + tankDrawW - wtP}" y1="${midY}" x2="${distX}" y2="${midY}" stroke="#1D4ED8" stroke-width="2.6"/>
+        <rect x="${distX}" y="${midY - distSz / 2}" width="${distSz}" height="${distSz}" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.3"/>
+        <text x="${distX + distSz / 2}" y="${midY + distSz / 2 + 13}" text-anchor="middle" font-size="9" font-weight="700" fill="${bc}">DIST. BOX</text>
+
+        <!-- MANIFOLDS & LEGS -->
+        <line x1="${distX + distSz}" y1="${midY}" x2="${fx0 - 14}" y2="${midY}" stroke="#1D4ED8" stroke-width="2.2"/>
+        <line x1="${fx0 - 14}" y1="${firstC}" x2="${fx0 - 14}" y2="${lastC}" stroke="#1D4ED8" stroke-width="2.2"/>
+        <line x1="${fxEnd + 14}" y1="${firstC}" x2="${fxEnd + 14}" y2="${lastC}" stroke="#1D4ED8" stroke-width="2.2"/>
+        ${legsSvg}
+
+        <!-- PLAN DIMS -->
+        <line x1="${fx0}" y1="${py0 + fieldBoxH + 26}" x2="${fxEnd}" y2="${py0 + fieldBoxH + 26}" stroke="#B91C1C" stroke-width="1.2"/>
+        <line x1="${fx0}" y1="${py0 + fieldBoxH + 20}" x2="${fx0}" y2="${py0 + fieldBoxH + 32}" stroke="#B91C1C" stroke-width="1.2"/>
+        <line x1="${fxEnd}" y1="${py0 + fieldBoxH + 20}" x2="${fxEnd}" y2="${py0 + fieldBoxH + 32}" stroke="#B91C1C" stroke-width="1.2"/>
+        <text x="${(fx0 + fxEnd) / 2}" y="${py0 + fieldBoxH + 41}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C">TRENCH LENGTH = ${fmtLen(d.legLen, 1)} (TOTAL = ${fmtLen(d.provLen, 1)})</text>
+
+        <line x1="${fxEnd + 32}" y1="${py0}" x2="${fxEnd + 32}" y2="${py0 + fieldBoxH}" stroke="#B91C1C" stroke-width="1.2"/>
+        <line x1="${fxEnd + 26}" y1="${py0}" x2="${fxEnd + 38}" y2="${py0}" stroke="#B91C1C" stroke-width="1.2"/>
+        <line x1="${fxEnd + 26}" y1="${py0 + fieldBoxH}" x2="${fxEnd + 38}" y2="${py0 + fieldBoxH}" stroke="#B91C1C" stroke-width="1.2"/>
+        <text x="${fxEnd + 46}" y="${py0 + fieldBoxH / 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C" transform="rotate(-90 ${fxEnd + 46} ${py0 + fieldBoxH / 2})">W = ${fmtLen(d.fieldW, 2)}</text>
+
+        <line x1="20" y1="395" x2="1100" y2="395" stroke="#CBD5E1" stroke-width="1.2"/>
+
+        <!-- SECTION A-A -->
+        <text x="38" y="424" font-size="14" font-weight="700" fill="${bc}">SECTION A–A: SEPTIC TANK</text>
+        <text x="38" y="439" font-size="10" fill="#64748B">${esc(d.wallSpec)}</text>
+        <rect x="${sx + wt}" y="${waterY}" width="${d.totalInnerL * scT}" height="${ld}" fill="#DBEAFE"/>
+        <rect x="${sx + wt}" y="${floorTop - 0.35 * scT}" width="${d.c1L * scT}" height="${0.35 * scT}" fill="#FDE68A"/>
+        <rect x="${bX + wt}" y="${floorTop - 0.18 * scT}" width="${d.c2L * scT}" height="${0.18 * scT}" fill="#FDE68A"/>
+        <rect x="${sx}" y="${floorTop}" width="${ow}" height="${slab}" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.2"/>
+        <rect x="${sx}" y="${bodyTop}" width="${wt}" height="${td}" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.2"/>
+        <rect x="${bX}" y="${bodyTop + 12}" width="${wt}" height="${td - 12}" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.2"/>
+        <rect x="${sx + ow - wt}" y="${bodyTop}" width="${wt}" height="${td}" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.2"/>
+        <rect x="${sx - 6}" y="${bodyTop - cov}" width="${ow + 12}" height="${cov}" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.2"/>
+        <line x1="${sx - 20}" y1="${glY}" x2="${sx + ow + 20}" y2="${glY}" stroke="#15803D" stroke-width="2.2"/>
+        <line x1="${sx + wt}" y1="${waterY}" x2="${sx + ow - wt}" y2="${waterY}" stroke="#0284C7" stroke-width="1.8"/>
+        <line x1="${sx - 20}" y1="${waterY - 5}" x2="${sx + wt + 16}" y2="${waterY - 5}" stroke="#1D4ED8" stroke-width="3.2"/>
+        <line x1="${sx + wt + 16}" y1="${waterY - 12}" x2="${sx + wt + 16}" y2="${waterY + 34}" stroke="#1D4ED8" stroke-width="3.2"/>
+        <line x1="${sx + ow - wt - 16}" y1="${waterY}" x2="${sx + ow + 20}" y2="${waterY}" stroke="#1D4ED8" stroke-width="3.2"/>
+        <line x1="${sx + ow - wt - 16}" y1="${waterY - 8}" x2="${sx + ow - wt - 16}" y2="${waterY + 38}" stroke="#1D4ED8" stroke-width="3.2"/>
+        <text x="${sx + wt + (d.c1L * scT) / 2}" y="${waterY + ld * 0.45}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${bc}">C1 (2/3)</text>
+        <text x="${bX + wt + (d.c2L * scT) / 2}" y="${waterY + ld * 0.45}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${bc}">C2 (1/3)</text>
+        <text x="${sx + wt + (d.c1L * scT) / 2}" y="${floorTop + slab + 18}" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C">${fmtLen(d.c1L, 2)}</text>
+        <text x="${bX + wt + (d.c2L * scT) / 2}" y="${floorTop + slab + 18}" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C">${fmtLen(d.c2L, 2)}</text>
+        <text x="${sx + ow + 26}" y="${waterY + ld / 2}" font-size="9.5" font-weight="700" fill="#B91C1C">LIQ ${fmtLen(state.liquidDepth, 2)}</text>
+        <text x="${sx + ow + 26}" y="${bodyTop + (waterY - bodyTop) / 2}" font-size="9" font-weight="700" fill="#B91C1C">FB ${fmtLen(state.freeboard, 2)}</text>
+        <text x="${sx - 20}" y="${glY - 5}" font-size="9" font-weight="700" fill="#15803D">GL</text>
+        ${state.wallType === "concrete" ? `
+          <rect x="${sx}" y="${floorTop + slab + 28}" width="290" height="32" rx="2" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.8"/>
+          <text x="${sx + 7}" y="${floorTop + slab + 41}" font-size="8.5" font-weight="700" fill="#1E3A8A">RCC REBAR: T12 @ 200 E.F. (walls/base) • T12 @ 150 B. (cover)</text>
+          <text x="${sx + 7}" y="${floorTop + slab + 53}" font-size="8" fill="#334155">Conc: ${fmtVolM3(d.rccConcVol, 1)}  |  Formwork: ${fmtArea(d.rccFormworkM2, 1)}  |  Steel: ${fmtMassKg(d.rccRebarKg, 0)}</text>
+        ` : ""}
+
+        <!-- SECTION B-B -->
+        <text x="415" y="424" font-size="14" font-weight="700" fill="${bc}">SECTION B–B: TRENCH</text>
+        <text x="415" y="439" font-size="10" fill="#64748B">BS 6297 perforated pipe &amp; stone bed</text>
+        <rect x="${bx}" y="${bTopY}" width="${bw}" height="${Math.max(10, gTopY - bTopY)}" fill="#F5F0E6" stroke="#0F172A" stroke-width="1.2"/>
+        <rect x="${bx}" y="${gTopY}" width="${bw}" height="${trBotY - gTopY}" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.2"/>
+        <line x1="${bx - 6}" y1="${gTopY}" x2="${bx + bw + 6}" y2="${gTopY}" stroke="#92400E" stroke-width="2.2" stroke-dasharray="6,3"/>
+        <circle cx="${bx + bw / 2}" cy="${bTopY + invPx - pdPx / 2}" r="${pdPx / 2}" fill="#fff" stroke="#1D4ED8" stroke-width="2.6"/>
+        <line x1="${bx - 22}" y1="${bTopY}" x2="${bx + bw + 22}" y2="${bTopY}" stroke="#15803D" stroke-width="2.2"/>
+        <text x="${bx + bw + 10}" y="${bTopY + 4}" font-size="9.5" fill="#15803D" font-weight="700">Ground Level</text>
+        <text x="${bx + bw + 10}" y="${(bTopY + gTopY) / 2 + 3}" font-size="9.5" fill="#334155">Topsoil backfill</text>
+        <text x="${bx + bw + 10}" y="${gTopY + 3}" font-size="9.5" fill="#92400E" font-weight="600">Geotextile membrane</text>
+        <text x="${bx + bw + 10}" y="${bTopY + invPx - pdPx / 2 + 3}" font-size="9.5" fill="#1D4ED8" font-weight="600">Ø${fmtShortLen(state.pipeDia, 1)} perf. pipe</text>
+        <text x="${bx + bw + 10}" y="${bTopY + invPx + gbPx * 0.55}" font-size="9.5" fill="#334155">20–50 mm stone</text>
+        <text x="${bx + bw / 2}" y="${trBotY + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C">W = ${fmtShortLen(state.trenchWidth, 1)}</text>
+        <text x="${bx - 10}" y="${(bTopY + bTopY + invPx) / 2}" text-anchor="end" font-size="9.5" font-weight="700" fill="#B91C1C">INV ${fmtShortLen(state.pipeInvert, 1)}</text>
+        <text x="${bx - 10}" y="${bTopY + invPx + gbPx / 2}" text-anchor="end" font-size="9.5" font-weight="700" fill="#B91C1C">${fmtShortLen(state.gravelBelow, 1)}</text>
+
+        <!-- BRANDED TITLE BLOCK + QR -->
+        <rect x="${tbx}" y="${tby}" width="${tbw}" height="${tbh}" fill="#F8FAFC" stroke="${bc}" stroke-width="1.6"/>
+        <rect x="${tbx}" y="${tby}" width="${tbw}" height="34" fill="${bc}"/>
+        <text x="${tbx + 12}" y="${tby + 22}" font-size="12" font-weight="700" fill="#fff">${esc(state.studio.toUpperCase().slice(0, 32))}</text>
+        ${logoMarkup}
+        <text x="${tbx + 66}" y="${tby + 65}" font-size="11.5" font-weight="700" fill="#0F172A">${esc(state.project.slice(0, 34))}</text>
+        <text x="${tbx + 66}" y="${tby + 82}" font-size="10" fill="#475569">Client: ${esc(state.client.slice(0, 30))}</text>
+        <line x1="${tbx + 12}" y1="${tby + 104}" x2="${tbx + tbw - 12}" y2="${tby + 104}" stroke="#CBD5E1"/>
+        <text x="${tbx + 12}" y="${tby + 124}" font-size="10" fill="#334155">Ref: <strong>${esc(state.ref)}</strong>  |  Rev <strong>${esc(state.revCode || "A")}</strong>  |  ${todayISO()}</text>
+        <text x="${tbx + 12}" y="${tby + 142}" font-size="9.5" fill="#334155">${esc(d.stdLabel)} • ${esc(state.revNote.slice(0, 22))}</text>
+        <text x="${tbx + 12}" y="${tby + 162}" font-size="10" fill="#334155">Users: ${state.users}  |  Vp: ${fmtPerc(state.vp, 1)}  |  At: ${d.reqArea !== null ? fmtArea(d.reqArea, 1) : 'N/V'}</text>
+        <text x="${tbx + 12}" y="${tby + 180}" font-size="10" fill="#334155">Tank: ${fmtVolL(d.provCapL)}  |  ${d.numLegs} legs × ${fmtLen(d.legLen, 1)}</text>
+        <rect x="${tbx + 12}" y="${tby + 204}" width="215" height="34" rx="6" fill="${d.allPassed ? "#DCFCE7" : "#FEE2E2"}"/>
+        <text x="${tbx + 120}" y="${tby + 226}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${d.overallStatus === "PASS" ? "#166534" : (d.overallStatus === "REVIEW" ? "#92400E" : "#991B1B")}">${d.overallStatus === "PASS" ? "PRELIMINARY — PASS" : (d.overallStatus === "REVIEW" ? `REVIEW REQ. (${d.reviewCount})` : `FAIL — ${d.failCount} CHECK(S)`)}</text>
+        ${buildQRCodeSVG(`${state.ref}|${todayISO()}|p=${state.users}|vp=${state.vp}`, tbx + tbw - 88, tby + 168, 74, bc)}
+        <text x="${tbx + tbw - 51}" y="${tby + 254}" text-anchor="middle" font-size="8" fill="#64748B">REV QR • ${esc(state.ref.slice(0, 12))}</text>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER 2: 3D ISOMETRIC CUTAWAY SVG
+    // =========================================================================
+    function renderIsoSVG(d) {
+      const bc = sanitizeBrandColor(state.brandColor);
+      const svg = document.getElementById("svg-iso");
+      svg.innerHTML = `
+        <!-- Sky & Ground -->
+        <polygon points="40,190 500,60 960,190 500,320" fill="#86EFAC" opacity="0.45" stroke="#16A34A" stroke-width="1"/>
+        <!-- Earth Cutaway Left & Right -->
+        <polygon points="40,190 500,320 500,455 40,325" fill="#D6C7B2" stroke="#8C7B65" stroke-width="1"/>
+        <polygon points="500,320 960,190 960,325 500,455" fill="#C4B097" stroke="#8C7B65" stroke-width="1"/>
+        <!-- Water Table Plane -->
+        <polygon points="100,400 500,435 900,340 500,305" fill="#38BDF8" opacity="0.22" stroke="#0284C7" stroke-dasharray="6,4" stroke-width="1.5"/>
+        <text x="820" y="370" font-size="11" font-weight="700" fill="#0369A1">Water Table (≥1.2 m clear)</text>
+
+        <!-- 3D SEPTIC TANK CUTAWAY (left) -->
+        <g transform="translate(150, 185)">
+          <!-- Back concrete wall -->
+          <polygon points="0,35 160,-15 240,10 80,60" fill="#94A3B8" stroke="#334155" stroke-width="1.2"/>
+          <!-- Liquid Chamber 1 & 2 -->
+          <polygon points="10,75 110,43 110,125 10,157" fill="#60A5FA" opacity="0.72"/>
+          <polygon points="122,40 165,26 165,108 122,122" fill="#93C5FD" opacity="0.72"/>
+          <!-- Sludge Zone -->
+          <polygon points="10,128 110,96 110,125 10,157" fill="#D97706" opacity="0.75"/>
+          <polygon points="122,102 165,88 165,108 122,122" fill="#F59E0B" opacity="0.75"/>
+          <!-- Left outer face -->
+          <polygon points="0,35 10,40 10,165 0,160" fill="#64748B"/>
+          <!-- Baffle wall -->
+          <polygon points="110,43 122,40 122,125 110,128" fill="#475569" stroke="#1E293B" stroke-width="0.8"/>
+          <!-- Right outer face -->
+          <polygon points="165,26 240,10 240,128 165,148" fill="#CBD5E1" stroke="#334155" stroke-width="1"/>
+          <!-- Front rim cutaway -->
+          <polygon points="0,160 80,185 240,128 165,148 10,165" fill="#475569"/>
+          <!-- Inlet / Outlet pipes -->
+          <line x1="-55" y1="62" x2="28" y2="62" stroke="#1D4ED8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="28" y1="56" x2="28" y2="108" stroke="#1D4ED8" stroke-width="6"/>
+          <line x1="150" y1="55" x2="275" y2="18" stroke="#1D4ED8" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="150" y1="48" x2="150" y2="95" stroke="#1D4ED8" stroke-width="5.5"/>
+          <!-- Labels -->
+          <text x="-58" y="48" font-size="11" font-weight="700" fill="${bc}">Inlet</text>
+          <text x="60" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">C1</text>
+          <text x="143" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">C2</text>
+          <text x="60" y="140" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">Sludge</text>
+          <text x="115" y="-22" text-anchor="middle" font-size="12" font-weight="700" fill="${bc}">2-Chamber Septic Tank (${fmtVolL(d.provCapL)})</text>
+        </g>
+
+        <!-- DISTRIBUTION BOX -->
+        <g transform="translate(432, 185)">
+          <polygon points="0,10 38,-2 68,8 30,20" fill="#CBD5E1" stroke="#334155"/>
+          <polygon points="0,10 30,20 30,52 0,42" fill="#94A3B8" stroke="#334155"/>
+          <polygon points="30,20 68,8 68,40 30,52" fill="#64748B" stroke="#334155"/>
+          <text x="34" y="-8" text-anchor="middle" font-size="10" font-weight="700" fill="${bc}">Dist. Box</text>
+        </g>
+
+        <!-- LOOPED 3D GRAVEL TRENCHES (right) -->
+        ${[0, 1, 2].map(i => {
+          const oy = i * 44;
+          const ox = i * 28;
+          return `
+            <g transform="translate(${540 + ox}, ${135 + oy})">
+              <polygon points="0,20 210,-40 245,-28 35,32" fill="#E2E8F0" stroke="#64748B" stroke-width="1"/>
+              <polygon points="0,20 35,32 35,62 0,50" fill="#94A3B8" stroke="#475569" stroke-width="1"/>
+              <polygon points="35,32 245,-28 245,2 35,62" fill="#CBD5E1" stroke="#475569" stroke-width="1"/>
+              <line x1="8" y1="26" x2="224" y2="-36" stroke="#1D4ED8" stroke-width="5" stroke-dasharray="10,4"/>
+              <line x1="0" y1="20" x2="210" y2="-40" stroke="#92400E" stroke-width="1.6" stroke-dasharray="4,3"/>
+            </g>
+          `;
+        }).join("")}
+        <text x="720" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="${bc}">Drainage Field (${d.numLegs} × ${fmtLen(d.legLen, 1)}, ${fmtArea(d.provArea, 1)})</text>
+        <text x="720" y="112" text-anchor="middle" font-size="10" fill="#475569">${fmtShortLen(state.gravelBelow, 1)} washed stone • Ø${fmtShortLen(state.pipeDia, 1)} perf. pipe • Geotextile wrap</text>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER 3: CALCULATION SHEET
+    // =========================================================================
+    function renderCalcSheet(d) {
+      const bc = sanitizeBrandColor(state.brandColor);
+      const el = document.getElementById("calc-sheet-content");
+      const extraU = Math.max(0, state.users - 4);
+      el.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b pb-3" style="border-color:${bc}">
+          <div>
+            <h2 class="text-lg font-bold" style="color:${bc}">BS 6297:2007+A1:2008 &amp; Approved Document H2 — Calculation Sheet</h2>
+          <div class="text-[10px] text-slate-500 mt-0.5">Display: <strong>${isUSCustomary() ? "US Customary (ft, in, ft², ft³, US gal, lb)" : "Metric (SI)"}</strong> • Canonical engine math: SI (m, m², m³, L, kg, L/day).</div>
+            <p class="text-xs text-slate-500">${esc(state.studio)} • Engineer: ${esc(state.engineer)} (${esc(state.licence)}) • Date: ${todayISO()}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-[3px] text-[11px] font-bold ${d.overallStatus === "PASS" ? "bg-emerald-100 text-emerald-800" : (d.overallStatus === "REVIEW" ? "bg-amber-100 text-amber-900" : "bg-red-100 text-red-800")}">
+            ${d.overallStatus === "PASS" ? "PASS — PRELIMINARY" : (d.overallStatus === "REVIEW" ? `REVIEW REQUIRED (${d.reviewCount})` : `FAIL — ${d.failCount} ISSUE(S)`)}
+          </span>
+        </div>
+
+        <div class="p-2.5 rounded-[3px] bg-amber-50 border border-amber-300 text-[10.5px] text-amber-950">
+          <strong>PRELIMINARY — NOT FOR CONSTRUCTION:</strong> This software provides engineering decision support and preliminary calculations only (v${APP_VERSION}). The designer remains responsible for confirming applicable legislation, validating site data, obtaining approvals, and securing independent engineering review.
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+          <div class="p-2.5 rounded-lg bg-slate-50 border"><span class="text-slate-500 block text-[10px]">Project</span><strong>${esc(state.project)}</strong></div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border"><span class="text-slate-500 block text-[10px]">Client</span><strong>${esc(state.client)}</strong></div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border"><span class="text-slate-500 block text-[10px]">Reference</span><strong>${esc(state.ref)}</strong></div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border"><span class="text-slate-500 block text-[10px]">System Type</span><strong>${state.systemType === "septic_tank" ? "Septic Tank (0.25)" : "Package Plant (0.20)"}</strong></div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold mb-2" style="color:${bc}">1. Septic Tank Sizing (Approved Document H — Section H2)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border border-slate-200">
+              <tr class="text-white" style="background:${bc}"><th class="p-2 text-left">Parameter</th><th class="p-2 text-left">Formula &amp; Substitution</th><th class="p-2 text-right">Result</th></tr>
+              <tr class="border-t"><td class="p-2 font-semibold">Required Capacity</td><td class="p-2">${d.is2470Breakdown ? `IS 2470: (${state.users}×135×1.5 = ${Math.round(d.is2470Breakdown.qDetL)} L det.) + (${state.users}×33 = ${Math.round(d.is2470Breakdown.vSludgeL)} L sludge)` : (state.standard === "custom" ? `Custom: ${state.users} × ${state.customLPerUser} L/user` : `2,700 + 180 × max(0, ${state.users} − 4) = 2,700 + 180 × ${extraU}`)}</td><td class="p-2 text-right font-semibold">${fmtVolL(d.reqCapL)}</td></tr>
+              <tr class="border-t bg-slate-50"><td class="p-2 font-semibold">Chamber Split (2:1)</td><td class="p-2">C1 = ${fmtLen(d.c1L, 2)} | C2 = ${fmtLen(d.c2L, 2)} | W = ${fmtLen(d.innerW, 2)} | D = ${fmtLen(state.liquidDepth, 2)}</td><td class="p-2 text-right font-semibold">Fluid L = ${fmtLen(d.fluidL, 2)}</td></tr>
+              <tr class="border-t"><td class="p-2 font-semibold">Provided Volume</td><td class="p-2">${d.fluidL.toFixed(2)} × ${d.innerW.toFixed(2)} × ${state.liquidDepth.toFixed(2)} × 1,000</td><td class="p-2 text-right font-semibold">${fmtVolL(d.provCapL)} (${d.lwRatio.toFixed(2)}:1)</td></tr>
+              <tr class="border-t bg-slate-50"><td class="p-2 font-semibold">External Footprint</td><td class="p-2">${esc(d.wallSpec)}</td><td class="p-2 text-right font-semibold">${fmtLen(d.outerL, 2)} × ${fmtLen(d.outerW, 2)}</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold mb-2" style="color:${bc}">2. Drainage Field Sizing (BS 6297:2007+A1:2008)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border border-slate-200">
+              <tr class="text-white" style="background:${bc}"><th class="p-2 text-left">Parameter</th><th class="p-2 text-left">Formula &amp; Substitution</th><th class="p-2 text-right">Result</th></tr>
+              <tr class="border-t"><td class="p-2 font-semibold">Floor Area (At)</td><td class="p-2">At = ${d.factor !== null ? `p × Vp × ${d.factor.toFixed(2)} = ${state.users} × ${state.vp.toFixed(1)} × ${d.factor.toFixed(2)}` : 'Unvalidated — verify IS 2470 Part 2'}</td><td class="p-2 text-right font-semibold">${d.reqArea !== null ? fmtArea(d.reqArea, 2) : 'NOT VALIDATED'}</td></tr>
+              <tr class="border-t bg-slate-50"><td class="p-2 font-semibold">Total Trench Length</td><td class="p-2">${d.reqArea !== null ? `L = ${d.reqArea.toFixed(2)} / ${state.trenchWidth.toFixed(2)} m width` : 'Unvalidated — verify IS 2470 Part 2'}</td><td class="p-2 text-right font-semibold">${d.reqLen !== null ? fmtLen(d.reqLen, 2) : 'N/V'}</td></tr>
+              <tr class="border-t"><td class="p-2 font-semibold">Adopted Loop Layout</td><td class="p-2">${d.numLegs} parallel legs × ${fmtLen(d.legLen, 1)} (spacing ${fmtLen(state.trenchSpacing, 2)})</td><td class="p-2 text-right font-semibold">${fmtLen(d.provLen, 1)} (${fmtArea(d.provArea, 1)})</td></tr>
+              <tr class="border-t bg-slate-50"><td class="p-2 font-semibold">Stone &amp; Footprint</td><td class="p-2">Overall field ${fmtLen(d.fieldL, 1)} × ${fmtLen(d.fieldW, 2)} • Total depth ${fmtShortLen(d.totalTrenchDepth, 1)}</td><td class="p-2 text-right font-semibold">${d.gravelTonnes.toFixed(1)} t stone</td></tr>
+            </table>
+          </div>
+        </div>
+
+        ${d.advisories.length ? `
+        <div class="space-y-1.5">
+          <h3 class="text-sm font-bold mb-1" style="color:#92400E">Regulatory &amp; Engineering Scope Advisories</h3>
+          ${d.advisories.map(a => `
+            <div class="p-2.5 rounded-[3px] border text-xs ${a.level === "scope" ? "bg-amber-50 border-amber-300 text-amber-950" : "bg-blue-50 border-blue-200 text-blue-950"}">
+              <strong>${esc(a.title)}:</strong> ${esc(a.detail)}
+            </div>
+          `).join("")}
+        </div>` : ""}
+
+        ${state.includeGrease ? `
+        <div>
+          <h3 class="text-sm font-bold mb-2" style="color:${bc}">Grease Trap / FOG Interceptor Sizing</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border border-slate-200">
+              <tr class="text-white" style="background:${bc}"><th class="p-2 text-left">Parameter</th><th class="p-2 text-left">Basis / Spec</th><th class="p-2 text-right">Value</th></tr>
+              <tr class="border-t"><td class="p-2 font-semibold">Trap Duty &amp; Capacity</td><td class="p-2">${state.greaseDuty === "commercial" ? "Commercial catering (~45 L/user)" : "Domestic kitchen (~20 L/user)"}</td><td class="p-2 text-right font-semibold">${d.greaseCapL} L</td></tr>
+              <tr class="border-t bg-slate-50"><td class="p-2 font-semibold">Internal Dimensions</td><td class="p-2">Located on kitchen drain line upstream of septic tank</td><td class="p-2 text-right font-semibold">${d.greaseL.toFixed(2)} × ${d.greaseW.toFixed(2)} × ${d.greaseDepth.toFixed(2)} m</td></tr>
+            </table>
+          </div>
+        </div>` : ""}
+
+        ${state.wallType === "concrete" ? `
+        <div>
+          <h3 class="text-sm font-bold mb-2" style="color:${bc}">RCC Tank Quantities &amp; Preliminary Bar Bending Schedule (BBS)</h3>
+          <div class="text-[11px] text-slate-600 mb-2">Concrete (C/25/P, +5%): <strong>${fmtVolM3(d.rccConcVol, 2)}</strong> &nbsp;|&nbsp; Formwork: <strong>${d.rccFormworkM2.toFixed(1)} m²</strong> &nbsp;|&nbsp; Total Steel (+7% laps): <strong>${Math.round(d.rccRebarKg).toLocaleString()} kg</strong> &nbsp;|&nbsp; Flotation FoS (empty): <strong class="${d.flotationOk ? "text-emerald-800" : "text-red-700"}">${d.upliftForceKN > 0.01 ? d.flotationFoS.toFixed(2) : "No uplift"}</strong></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border border-slate-200">
+              <tr class="text-white" style="background:${bc}"><th class="p-2 text-left">Mark</th><th class="p-2 text-left">Member / Spacing</th><th class="p-2 text-center">Bar</th><th class="p-2 text-right">Cut Len (m)</th><th class="p-2 text-right">No.</th><th class="p-2 text-right">Total Len (m)</th><th class="p-2 text-right">Mass (kg)</th></tr>
+              ${d.bbsRows.map((r, i) => `
+                <tr class="border-t ${i % 2 ? "bg-slate-50" : ""}">
+                  <td class="p-1.5 mono font-bold">${r.mark}</td>
+                  <td class="p-1.5">${esc(r.loc)}</td>
+                  <td class="p-1.5 text-center mono">${r.bar}</td>
+                  <td class="p-1.5 text-right mono">${r.lenM.toFixed(2)}</td>
+                  <td class="p-1.5 text-right mono">${r.qty}</td>
+                  <td class="p-1.5 text-right mono">${r.totalLen.toFixed(1)}</td>
+                  <td class="p-1.5 text-right mono font-semibold">${r.massKg.toFixed(1)}</td>
+                </tr>
+              `).join("")}
+            </table>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1 italic">Preliminary BBS for BOQ estimating only — final earth-pressure, uplift, and crack-width design per BS EN 1992-3 / BS 8007 must be certified by a structural engineer.</p>
+        </div>` : ""}
+
+        <div>
+          <h3 class="text-sm font-bold mb-2" style="color:${bc}">Hydraulic Invert Levels (IL) &amp; Pipe Fall Profile</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border border-slate-200">
+              <tr class="text-white" style="background:${bc}"><th class="p-2 text-left">Node</th><th class="p-2 text-right">Chainage</th><th class="p-2 text-right">Invert Level (m)</th><th class="p-2 text-right">Cover (m)</th><th class="p-2 text-left">Slope / Notes</th></tr>
+              ${d.levelProfile.map((n, i) => `
+                <tr class="border-t ${i % 2 ? "bg-slate-50" : ""}">
+                  <td class="p-1.5 font-semibold">${esc(n.node)}</td>
+                  <td class="p-1.5 text-right mono">${esc(n.dist)}</td>
+                  <td class="p-1.5 text-right mono font-bold">${n.il.toFixed(3)}</td>
+                  <td class="p-1.5 text-right mono">${n.cover.toFixed(2)}</td>
+                  <td class="p-1.5 text-slate-600">${esc(n.note)}</td>
+                </tr>
+              `).join("")}
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold mb-2" style="color:${bc}">Manhole / Chamber &amp; Cover Schedule</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border border-slate-200">
+              <tr class="text-white" style="background:${bc}"><th class="p-2 text-left">ID</th><th class="p-2 text-left">Chamber</th><th class="p-2 text-left">Internal Size</th><th class="p-2 text-right">Depth (m)</th><th class="p-2 text-left">Cover Duty &amp; Clear Opening</th></tr>
+              ${d.chambers.map((ch, i) => `
+                <tr class="border-t ${i % 2 ? "bg-slate-50" : ""}">
+                  <td class="p-1.5 mono font-bold">${ch.id}</td>
+                  <td class="p-1.5 font-medium">${esc(ch.name)}</td>
+                  <td class="p-1.5 mono">${esc(ch.size)}</td>
+                  <td class="p-1.5 text-right mono">${ch.depth}</td>
+                  <td class="p-1.5">${esc(ch.cover)}</td>
+                </tr>
+              `).join("")}
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold mb-2" style="color:${bc}">3. Compliance &amp; Siting Verification Checklist</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border border-slate-200">
+              <tr class="text-white" style="background:${bc}"><th class="p-2 text-left">Check</th><th class="p-2 text-left">Standard Requirement</th><th class="p-2 text-left">Design / Site Value</th><th class="p-2 text-center">Status</th></tr>
+              ${d.checks.map((c, i) => `
+                <tr class="border-t ${i % 2 ? "bg-slate-50" : ""}">
+                  <td class="p-2 font-semibold">${esc(c.item)}</td>
+                  <td class="p-2 text-slate-600">${esc(c.req)}</td>
+                  <td class="p-2">${esc(c.actual)}</td>
+                  <td class="p-2 text-center font-bold ${c.status === "PASS" ? "bg-emerald-100 text-emerald-800" : (c.status === "REVIEW" ? "bg-amber-100 text-amber-900" : "bg-red-100 text-red-800")}">${c.status}</td>
+                </tr>
+              `).join("")}
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER 4: BOQ TABLE
+    // =========================================================================
+    function renderBOQ(d) {
+      const boq = computeBOQ(d);
+      const sym = state.currency;
+      document.querySelectorAll(".curr-sym").forEach(el => el.textContent = sym);
+      document.getElementById("kpi-cost").textContent = `${sym}${Math.round(boq.total).toLocaleString()}`;
+      const tbody = document.getElementById("boq-tbody");
+      tbody.innerHTML = boq.items.map((it, i) => `
+        <tr class="border-b border-slate-200 ${i % 2 ? "bg-slate-50" : ""}">
+          <td class="p-2.5 font-medium text-slate-800">${esc(it.name)}</td>
+          <td class="p-2.5 text-slate-500">${esc(it.dispUnit)}</td>
+          <td class="p-2.5 text-right tabular-nums">${it.dispQty.toFixed(1)}</td>
+          <td class="p-2.5 text-right">
+            <input type="number" min="0" step="0.01" value="${Number(it.dispRate.toFixed(2))}" data-rate-key="${it.key}" data-unit-factor="${it.unitFactor}" class="boq-rate w-24 text-right rounded border border-slate-300 px-2 py-1 text-xs" />
+          </td>
+          <td class="p-2.5 text-right font-semibold tabular-nums">${sym}${Math.round(it.amt).toLocaleString()}</td>
+        </tr>
+      `).join("") + `
+        <tr class="bg-slate-100 font-semibold">
+          <td colspan="4" class="p-2.5 text-right">Subtotal</td>
+          <td class="p-2.5 text-right tabular-nums">${sym}${Math.round(boq.subtotal).toLocaleString()}</td>
+        </tr>
+        ${state.contingency ? `<tr class="bg-slate-100 text-slate-600"><td colspan="4" class="p-2.5 text-right">Contingency (10%)</td><td class="p-2.5 text-right tabular-nums">${sym}${Math.round(boq.contingency).toLocaleString()}</td></tr>` : ""}
+        <tr class="text-white font-bold text-sm" style="background:${sanitizeBrandColor(state.brandColor)}">
+          <td colspan="4" class="p-3 text-right rounded-bl-lg">Estimated Total Build Cost</td>
+          <td class="p-3 text-right rounded-br-lg tabular-nums">${sym}${Math.round(boq.total).toLocaleString()}</td>
+        </tr>
+      `;
+      tbody.querySelectorAll(".boq-rate").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const factor = parseFloat(inp.dataset.unitFactor) || 1;
+          state.rates[inp.dataset.rateKey] = (parseFloat(inp.value) || 0) * factor;
+          updateAll(true);
+        });
+      });
+    }
+
+    // =========================================================================
+    // RENDER 5: CLIENT GUIDE ("WHAT'S GOING IN YOUR GARDEN")
+    // =========================================================================
+    function renderClientGuide(d) {
+      const bc = sanitizeBrandColor(state.brandColor);
+      const el = document.getElementById("client-guide-content");
+      const emptyMonths = state.users <= 5 ? "every 12 months" : "every 6–12 months";
+      el.innerHTML = `
+        <div class="rounded-xl p-5 text-white" style="background:${bc}">
+          <div class="text-xs opacity-80 mb-1">${esc(state.studio)} • Homeowner Handover Guide</div>
+          <h2 class="text-xl font-bold">What’s Going in Your Garden</h2>
+          <p class="text-sm opacity-90 mt-1">A plain-English summary of the underground foul drainage system designed for <strong>${esc(state.client)}</strong> (${state.users} users).</p>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="text-xs font-bold text-blue-900 mb-1">1. Underground Tank</div>
+            <p class="text-slate-700 leading-relaxed">A sealed <strong>${fmtVolL(d.provCapL)}</strong> two-chamber tank (${fmtLen(d.outerL, 2)} × ${fmtLen(d.outerW, 2)}) settles solids out of household wastewater quietly beneath your lawn.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs font-bold text-emerald-900 mb-1">2. Natural Soil Filter</div>
+            <p class="text-slate-700 leading-relaxed">Clear liquid flows into <strong>${d.numLegs} shallow stone-filled trenches</strong> (${fmtLen(d.legLen, 1)} long each), where natural soil bacteria safely polish the water underground.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-xs font-bold text-amber-900 mb-1">3. Routine Maintenance</div>
+            <p class="text-slate-700 leading-relaxed">Have a registered waste carrier desludge the tank <strong>${emptyMonths}</strong> so solids never escape into the stone drainage field.</p>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-4 rounded-xl border border-emerald-200 bg-white">
+            <h3 class="font-bold text-emerald-800 mb-2">DO</h3>
+            <ul class="space-y-1.5 text-slate-700 list-disc pl-4">
+              <li>Keep the drainage field as open grass or shallow planting.</li>
+              <li>Spread laundry loads evenly across the week.</li>
+              <li>Keep a record of emptying receipts and this design sheet (${esc(state.ref)}).</li>
+              <li>Direct roof gutters and driveway rainwater to a separate soakaway.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl border border-red-200 bg-white">
+            <h3 class="font-bold text-red-800 mb-2">DON’T</h3>
+            <ul class="space-y-1.5 text-slate-700 list-disc pl-4">
+              <li>Park cars, drive heavy machinery, or lay paving over the trenches.</li>
+              <li>Plant deep-rooted trees or hedges near the drainage pipes.</li>
+              <li>Flush wet wipes, sanitary items, cooking fats, oils, or harsh chemicals.</li>
+              <li>Connect rainwater downpipes into the septic tank.</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // CLIENT-SIDE EDITABLE AUTOCAD DXF EXPORT (R12 AC1009)
+    // =========================================================================
+    function buildDXF(d) {
+      const ents = [];
+      const line = (x1, y1, x2, y2, lyr) => ents.push(`0\nLINE\n8\n${lyr}\n10\n${x1.toFixed(4)}\n20\n${y1.toFixed(4)}\n30\n0.0\n11\n${x2.toFixed(4)}\n21\n${y2.toFixed(4)}\n31\n0.0\n`);
+      const rect = (x, y, w, h, lyr) => { line(x, y, x + w, y, lyr); line(x + w, y, x + w, y + h, lyr); line(x + w, y + h, x, y + h, lyr); line(x, y + h, x, y, lyr); };
+      const circle = (cx, cy, r, lyr) => ents.push(`0\nCIRCLE\n8\n${lyr}\n10\n${cx.toFixed(4)}\n20\n${cy.toFixed(4)}\n30\n0.0\n40\n${r.toFixed(4)}\n`);
+      const text = (x, y, txt, h, lyr) => ents.push(`0\nTEXT\n8\n${lyr}\n10\n${x.toFixed(4)}\n20\n${y.toFixed(4)}\n30\n0.0\n40\n${h.toFixed(4)}\n1\n${String(txt).replace(/[\r\n]/g, " ")}\n`);
+
+      // Plan View (1:1 metres)
+      const py0 = 12.0, tx = 2.0, ty = py0 + (d.fieldW - d.outerW) / 2;
+      rect(tx, ty, d.outerL, d.outerW, "WALLS");
+      rect(tx + d.wallT, ty + d.wallT, d.c1L, d.innerW, "WALLS");
+      rect(tx + d.wallT + d.c1L + d.wallT, ty + d.wallT, d.c2L, d.innerW, "WALLS");
+      const midY = ty + d.outerW / 2;
+      const distX = tx + d.outerL + 1.8;
+      if (state.includeGrease) {
+        rect(tx - 2.2, midY - d.greaseW / 2, d.greaseL, d.greaseW, "WALLS");
+        text(tx - 2.2, midY + d.greaseW / 2 + 0.25, `GREASE TRAP ${d.greaseCapL}L`, 0.18, "TEXT");
+        line(tx - 3.0, midY, tx - 2.2, midY, "PIPES");
+        line(tx - 2.2 + d.greaseL, midY, tx + d.wallT, midY, "PIPES");
+      } else {
+        line(tx - 1.2, midY, tx + d.wallT, midY, "PIPES");
+      }
+      line(tx + d.outerL - d.wallT, midY, distX, midY, "PIPES");
+      rect(distX, midY - 0.35, 0.7, 0.7, "WALLS");
+      text(distX - 0.1, midY + 0.55, "DIST BOX", 0.22, "TEXT");
+
+      const fx0 = distX + 1.8, fxEnd = fx0 + Math.max(4.0, d.legLen);
+      line(distX + 0.7, midY, fx0 - 0.4, midY, "PIPES");
+      if (d.numLegs > 0) {
+        const yFirst = py0 + state.trenchWidth / 2;
+        const yLast = py0 + (d.numLegs - 1) * (state.trenchWidth + state.trenchSpacing) + state.trenchWidth / 2;
+        line(fx0 - 0.4, yFirst, fx0 - 0.4, yLast, "PIPES");
+        line(fxEnd + 0.4, yFirst, fxEnd + 0.4, yLast, "PIPES");
+        for (let i = 0; i < d.numLegs; i++) {
+          const ly = py0 + i * (state.trenchWidth + state.trenchSpacing);
+          const lc = ly + state.trenchWidth / 2;
+          rect(fx0, ly, d.legLen, state.trenchWidth, "GRAVEL");
+          line(fx0 - 0.4, lc, fxEnd + 0.4, lc, "PIPES");
+          text(fx0 + d.legLen / 2 - 2.0, lc + 0.14, `LEG ${i + 1}: ${d.legLen.toFixed(1)}m x ${state.trenchWidth.toFixed(2)}m`, 0.22, "TEXT");
+        }
+      } else {
+        rect(fx0, midY - 1.5, 8.0, 3.0, "GRAVEL");
+        text(fx0 + 0.5, midY + 0.2, "DRAINAGE FIELD NOT VALIDATED (VERIFY IS 2470 PART 2)", 0.22, "TEXT");
+      }
+      // CAD dimension helper (horizontal/vertical with ticks)
+      const dimH = (x1, x2, y, label) => {
+        line(x1, y, x2, y, "DIMS");
+        line(x1, y - 0.18, x1, y + 0.18, "DIMS");
+        line(x2, y - 0.18, x2, y + 0.18, "DIMS");
+        text((x1 + x2) / 2 - label.length * 0.06, y + 0.12, label, 0.18, "DIMS");
+      };
+      const dimV = (x, y1, y2, label) => {
+        line(x, y1, x, y2, "DIMS");
+        line(x - 0.18, y1, x + 0.18, y1, "DIMS");
+        line(x - 0.18, y2, x + 0.18, y2, "DIMS");
+        text(x + 0.14, (y1 + y2) / 2 - 0.08, label, 0.18, "DIMS");
+      };
+      // Tank & Field plan dimensions + Chamber labels + Inlet/Outlet IL
+      text(tx + d.wallT + d.c1L * 0.35, midY - 0.1, "C1 (2/3)", 0.20, "TEXT");
+      text(tx + d.wallT + d.c1L + d.wallT + d.c2L * 0.25, midY - 0.1, "C2 (1/3)", 0.20, "TEXT");
+      dimH(tx, tx + d.outerL, ty - 0.6, `${d.outerL.toFixed(2)}m`);
+      dimV(tx - 0.6, ty, ty + d.outerW, `${d.outerW.toFixed(2)}m`);
+      if (d.numLegs > 0) {
+        dimH(fx0, fxEnd, py0 + d.fieldW + 0.6, `FIELD L = ${d.legLen.toFixed(1)}m`);
+        dimV(fxEnd + 0.9, py0, py0 + d.fieldW, `W = ${d.fieldW.toFixed(2)}m`);
+      }
+      if (d.nodes && d.nodes.length >= 2) {
+        text(tx - 0.2, ty + d.outerW + 0.35, `INLET IL ${d.nodes[0].il.toFixed(3)}m`, 0.16, "PIPES");
+        text(distX - 0.3, midY - 0.65, `OUTLET IL ${d.nodes[d.nodes.length - 1].il.toFixed(3)}m`, 0.16, "PIPES");
+      }
+      // North Arrow (top-left above plan)
+      const nx = 3.0, ny = py0 + d.fieldW + 2.6;
+      line(nx, ny - 0.8, nx, ny + 0.8, "TITLEBLOCK");
+      line(nx, ny + 0.8, nx - 0.3, ny + 0.2, "TITLEBLOCK");
+      line(nx, ny + 0.8, nx + 0.3, ny + 0.2, "TITLEBLOCK");
+      text(nx - 0.12, ny + 0.95, "N", 0.32, "TITLEBLOCK");
+      // Scale Bar (0 - 5m - 10m in 1:1 metres)
+      const sbx = 6.0, sby = py0 + d.fieldW + 2.2;
+      rect(sbx, sby, 5.0, 0.22, "TITLEBLOCK");
+      rect(sbx + 5.0, sby, 5.0, 0.22, "DIMS");
+      text(sbx, sby + 0.35, "0", 0.18, "TEXT");
+      text(sbx + 4.8, sby + 0.35, "5m", 0.18, "TEXT");
+      text(sbx + 9.6, sby + 0.35, "10m (1:1 SI)", 0.18, "TEXT");
+      // Sheet border frame around entire drawing
+      const sheetW = Math.max(36.0, fxEnd + 4.0);
+      const sheetH = Math.max(24.0, py0 + d.fieldW + 5.0);
+      rect(0.5, 0.5, sheetW, sheetH, "TITLEBLOCK");
+      rect(0.8, 0.8, sheetW - 0.6, sheetH - 0.6, "TITLEBLOCK");
+      text(tx, py0 + d.fieldW + 1.6, `PLAN VIEW: ${state.project}`, 0.35, "TEXT");
+
+      // Section A-A (2x scale detail)
+      const sx = 2.0, sy = 2.0, sc = 2.0, ow = d.outerL * sc, wt = d.wallT * sc, td = d.tankTotalDepth * sc, ld = state.liquidDepth * sc;
+      rect(sx, sy, ow, 0.2 * sc, "WALLS");
+      rect(sx, sy + 0.2 * sc, wt, td, "WALLS");
+      rect(sx + wt + d.c1L * sc, sy + 0.2 * sc, wt, td - 0.12 * sc, "WALLS");
+      rect(sx + ow - wt, sy + 0.2 * sc, wt, td, "WALLS");
+      line(sx + wt, sy + 0.2 * sc + ld, sx + ow - wt, sy + 0.2 * sc + ld, "WATER");
+      line(sx + wt, sy + 0.2 * sc + 0.35 * sc, sx + wt + d.c1L * sc, sy + 0.2 * sc + 0.35 * sc, "SLUDGE");
+      line(sx - 1.2, sy + 0.2 * sc + td + 0.3, sx + ow + 1.2, sy + 0.2 * sc + td + 0.3, "GROUND");
+      text(sx, sy + td + 1.3, "SECTION A-A: SEPTIC TANK (2x DETAIL)", 0.28, "TEXT");
+
+      // Section B-B (4x scale detail)
+      const bx = 13.0, by = 2.0, tsc = 4.0, bw = state.trenchWidth * tsc, gb = state.gravelBelow * tsc, pd = state.pipeDia * tsc, ga = state.gravelAbove * tsc, tdp = d.totalTrenchDepth * tsc;
+      rect(bx, by, bw, tdp, "WALLS");
+      rect(bx, by, bw, gb + pd + ga, "GRAVEL");
+      // Diagonal gravel fill lines inside trench bed
+      for (let gx = 0.25; gx < bw; gx += 0.35) {
+        line(bx + gx, by, Math.min(bx + bw, bx + gx + 0.25), Math.min(by + gb + pd + ga, by + 0.25), "GRAVEL");
+      }
+      circle(bx + bw / 2, by + gb + pd / 2, pd / 2, "PIPES");
+      line(bx - 0.8, by + tdp, bx + bw + 0.8, by + tdp, "GROUND");
+      text(bx - 0.4, by + tdp + 0.6, "SECTION B-B: TRENCH (4x DETAIL)", 0.28, "TEXT");
+
+      // Title block
+      const tbx = 21.0, tby = 1.5;
+      rect(tbx, tby, 12.0, 5.0, "TITLEBLOCK");
+      text(tbx + 0.4, tby + 4.2, state.studio.slice(0, 38), 0.28, "TITLEBLOCK");
+      text(tbx + 0.4, tby + 3.5, state.project.slice(0, 42), 0.24, "TEXT");
+      text(tbx + 0.4, tby + 2.8, `REF: ${state.ref} REV ${state.revCode || "A"} | ${state.engineer}`, 0.20, "TEXT");
+      text(tbx + 0.4, tby + 2.1, `BS 6297:2007+A1:2008 & APPROVED DOC H2`, 0.20, "TEXT");
+      text(tbx + 0.4, tby + 1.4, `UNITS: METRES (1:1 SI) | USERS: ${state.users} | Vp: ${state.vp} s/mm | At: ${d.reqArea !== null ? d.reqArea.toFixed(1) + ' m2' : 'N/V'}`, 0.18, "TEXT");
+      text(tbx + 0.4, tby + 0.6, `STATUS: ${d.overallStatus} (PRELIMINARY - NOT FOR CONSTRUCTION)`, 0.18, d.overallStatus === "PASS" ? "GROUND" : "DIMS");
+
+      const layers = [["WALLS", 7, "CONTINUOUS"], ["PIPES", 5, "CONTINUOUS"], ["GRAVEL", 8, "DASHED"], ["WATER", 4, "CONTINUOUS"], ["SLUDGE", 30, "CONTINUOUS"], ["GROUND", 3, "CONTINUOUS"], ["DIMS", 1, "CONTINUOUS"], ["TEXT", 2, "CONTINUOUS"], ["TITLEBLOCK", 7, "CONTINUOUS"]];
+      let dxf = "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n6\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n2\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid\n72\n65\n73\n0\n40\n0.0\n0\nLTYPE\n2\nDASHED\n70\n0\n3\nDashed\n72\n65\n73\n2\n40\n0.6\n49\n0.4\n49\n-0.2\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n" + layers.length + "\n";
+      layers.forEach(([n, c, lt]) => { dxf += `0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\n${lt}\n`; });
+      dxf += "0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n" + ents.join("") + "0\nENDSEC\n0\nEOF\n";
+      return dxf;
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // MASTER UPDATE
+    // =========================================================================
+    function updateAll(skipBoqRedraw) {
+      document.documentElement.style.setProperty("--brand", state.brandColor);
+      document.getElementById("header-studio-name").textContent = state.studio || "Drainage Design Studio";
+      document.getElementById("header-project-subtitle").textContent = `${state.project} — ${state.ref}`;
+      const uNumEl = document.getElementById("inp-users-num");
+      if (uNumEl && document.activeElement !== uNumEl) uNumEl.value = state.users;
+      const uSldEl = document.getElementById("inp-users");
+      if (uSldEl) uSldEl.value = Math.min(50, state.users);
+      document.getElementById("lbl-vp").textContent = fmtPerc(state.vp, 1);
+      document.getElementById("lbl-tw").textContent = fmtLen(state.trenchWidth, 2);
+      document.getElementById("lbl-sp").textContent = fmtLen(state.trenchSpacing, 2);
+      document.getElementById("lbl-inv").textContent = fmtLen(state.pipeInvert, 2);
+
+      const res = runDesign(state);
+      const flEl = document.getElementById("lbl-flow");
+      if (!res.valid) {
+        if (flEl) flEl.textContent = "N/V";
+        const badge = document.getElementById("status-badge");
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold tracking-wide bg-red-500/20 text-red-300 border border-red-400/30 hover:opacity-90 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>INVALID (${res.errors.length})`;
+        showToast(`Invalid input: ${res.errors[0]}`);
+        return;
+      }
+      const d = res.design;
+      if (flEl) flEl.textContent = fmtFlowLpd(d.dailyFlowL);
+      document.getElementById("kpi-tank").textContent = fmtVolL(d.provCapL);
+      document.getElementById("kpi-area").textContent = fmtArea(d.provArea, 1);
+
+      const fxEl = document.getElementById("fx-status");
+      if (fxEl && !fxEl.textContent.includes("Fetching")) {
+        const curRate = fxRatesPerGBP[state.currencyCode] || 1;
+        fxEl.textContent = `${fxIsLive ? "FX live" : "FX est."}: 1 GBP = ${curRate.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${state.currencyCode}`;
+      }
+
+      const badge = document.getElementById("status-badge");
+      if (d.overallStatus === "PASS") {
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:opacity-90 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>PASS (PRELIM)`;
+      } else if (d.overallStatus === "REVIEW") {
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold tracking-wide bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:opacity-90 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>REVIEW (${d.reviewCount})`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold tracking-wide bg-red-500/20 text-red-300 border border-red-400/30 hover:opacity-90 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>FAIL (${d.failCount})`;
+      }
+
+      renderDrawingSVG(d);
+      renderIsoSVG(d);
+      renderCalcSheet(d);
+      if (!skipBoqRedraw) {
+        renderBOQ(d);
+      } else {
+        const boq = computeBOQ(d);
+        document.getElementById("kpi-cost").textContent = `${state.currency}${Math.round(boq.total).toLocaleString()}`;
+        document.querySelectorAll("#boq-tbody tr").forEach((tr, i) => {
+          if (i < boq.items.length) tr.lastElementChild.textContent = `${state.currency}${Math.round(boq.items[i].amt).toLocaleString()}`;
+        });
+      }
+      renderClientGuide(d);
+    }
+
+    // =========================================================================
+    // PERCOLATION TEST CALCULATOR
+    // =========================================================================
+    function updatePercCalc() {
+      const vals = [...document.querySelectorAll(".perc-hole")]
+        .map(el => parseFloat(el.value))
+        .filter(v => !isNaN(v) && v > 0);
+      if (!vals.length) return;
+      const vps = vals.map(t => t / 150);
+      const mean = vps.reduce((a, b) => a + b, 0) / vps.length;
+      const maxSpread = Math.max(...vps) - Math.min(...vps);
+      document.getElementById("perc-mean-out").textContent = `${mean.toFixed(1)} s/mm`;
+      const pct = Math.max(0, Math.min(100, (mean / 120) * 100));
+      document.getElementById("perc-marker").style.left = `${pct}%`;
+      const note = document.getElementById("perc-note");
+      if (mean < 15) {
+        note.className = "text-[11px] text-red-700 font-medium";
+        note.textContent = "Drains too fast (<15 s/mm) — groundwater pollution risk.";
+      } else if (mean > 100) {
+        note.className = "text-[11px] text-red-700 font-medium";
+        note.textContent = "Drains too slowly (>100 s/mm) — drainage field unsuitable.";
+      } else if (maxSpread > 25) {
+        note.className = "text-[11px] text-amber-700 font-medium";
+        note.textContent = `Valid mean, but wide hole spread (${maxSpread.toFixed(1)} s/mm) — verify soil consistency.`;
+      } else {
+        note.className = "text-[11px] text-emerald-700 font-medium";
+        note.textContent = "Consistent results inside BS 6297 valid range (15–100 s/mm).";
+      }
+      window._lastPercMean = Math.round(mean);
+    }
+
+    // =========================================================================
+    // WIRE ALL CONTROLS
+    // =========================================================================
+    document.querySelectorAll(".side-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".side-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".side-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`side-${btn.dataset.side}`).classList.remove("hidden");
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("active");
+          b.classList.add("text-slate-600");
+        });
+        btn.classList.add("active");
+        btn.classList.remove("text-slate-600");
+        document.querySelectorAll(".main-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("preset-select").addEventListener("change", e => {
+      const p = PRESETS[e.target.value];
+      if (!p) return;
+      Object.assign(state, p);
+      document.getElementById("inp-users").value = state.users;
+      document.getElementById("inp-vp-slider").value = state.vp;
+      document.getElementById("inp-tw").value = state.trenchWidth;
+      document.getElementById("inp-sp").value = state.trenchSpacing;
+      document.getElementById("inp-wall").value = state.wallType;
+      document.getElementById("rcc-hint").classList.toggle("hidden", state.wallType !== "concrete");
+      document.getElementById("inp-grease").checked = !!state.includeGrease;
+      document.getElementById("grease-opts").classList.toggle("hidden", !state.includeGrease);
+      document.getElementById("inp-grease-use").value = state.greaseDuty || "domestic";
+      syncSysBtns();
+      updateAll();
+      showToast(`Loaded preset: ${e.target.options[e.target.selectedIndex].text}`);
+    });
+
+    function syncSysBtns() {
+      document.querySelectorAll(".sys-btn").forEach(b => {
+        const active = b.dataset.sys === state.systemType;
+        b.className = `sys-btn py-1.5 px-2 rounded-lg text-xs font-medium border cursor-pointer ${active ? "brand-bg text-white" : "border-slate-300 bg-white text-slate-700"}`;
+      });
+    }
+    document.querySelectorAll(".sys-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        state.systemType = b.dataset.sys;
+        syncSysBtns();
+        updateAll();
+      });
+    });
+
+    document.getElementById("inp-users").addEventListener("input", e => {
+      state.users = parseInt(e.target.value, 10) || 1;
+      document.getElementById("inp-users-num").value = state.users;
+      updateAll();
+    });
+    document.getElementById("inp-users-num").addEventListener("input", e => {
+      const v = Math.max(1, Math.min(250, parseInt(e.target.value, 10) || 1));
+      state.users = v;
+      document.getElementById("inp-users").value = Math.min(50, v);
+      updateAll();
+    });
+    document.getElementById("inp-vp-slider").addEventListener("input", e => { state.vp = parseFloat(e.target.value) || 40; updateAll(); });
+    document.getElementById("inp-tw").addEventListener("input", e => { state.trenchWidth = parseFloat(e.target.value) || 0.6; updateAll(); });
+    document.getElementById("inp-sp").addEventListener("input", e => { state.trenchSpacing = parseFloat(e.target.value) || 2.0; updateAll(); });
+    document.getElementById("btn-sp-bs").addEventListener("click", () => { state.trenchSpacing = 1.2; document.getElementById("inp-sp").value = 1.2; updateAll(); });
+    document.getElementById("btn-sp-adh").addEventListener("click", () => { state.trenchSpacing = 2.0; document.getElementById("inp-sp").value = 2.0; updateAll(); });
+    document.getElementById("inp-inv").addEventListener("input", e => { state.pipeInvert = parseFloat(e.target.value) || 0.5; updateAll(); });
+    document.getElementById("inp-wall").addEventListener("change", e => {
+      state.wallType = e.target.value;
+      document.getElementById("rcc-hint").classList.toggle("hidden", state.wallType !== "concrete");
+      updateAll();
+    });
+    document.getElementById("inp-grease").addEventListener("change", e => {
+      state.includeGrease = e.target.checked;
+      document.getElementById("grease-opts").classList.toggle("hidden", !state.includeGrease);
+      updateAll();
+    });
+    document.getElementById("inp-grease-use").addEventListener("change", e => {
+      state.greaseDuty = e.target.value;
+      updateAll();
+    });
+    document.getElementById("inp-ldepth").addEventListener("input", e => { state.liquidDepth = Math.max(1.0, parseFloat(e.target.value) || 1.25); updateAll(); });
+
+    document.querySelectorAll(".perc-hole").forEach(inp => inp.addEventListener("input", updatePercCalc));
+    document.getElementById("btn-apply-vp").addEventListener("click", () => {
+      updatePercCalc();
+      state.vp = Math.max(5, Math.min(120, window._lastPercMean || 40));
+      document.getElementById("inp-vp-slider").value = state.vp;
+      updateAll();
+      showToast(`Applied Vp = ${state.vp} s/mm to design`);
+    });
+
+    // Fit My Plot optimizer
+    document.getElementById("btn-autofit").addEventListener("click", () => {
+      const maxL = parseFloat(document.getElementById("plot-l").value) || 22;
+      const maxW = parseFloat(document.getElementById("plot-w").value) || 10;
+      const resEl = document.getElementById("autofit-result");
+      const rule = STANDARDS_REGISTRY[state.standard] || STANDARDS_REGISTRY.bs6297;
+      if (state.standard !== "custom" && rule.septicFieldFactor === null) {
+        resEl.classList.remove("hidden");
+        resEl.className = "p-3 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-xs space-y-1";
+        resEl.innerHTML = `<strong>Auto-Fit Not Validated for ${rule.label}</strong><div>No drainage-field factor is configured for this standard. Verify dispersion trench sizing externally (e.g., IS 2470 Part 2) or switch to BS 6297 / Custom.</div>`;
+        return;
+      }
+      let best = null;
+      for (const sys of [state.systemType, state.systemType === "septic_tank" ? "package_plant" : "septic_tank"]) {
+        const factor = state.standard === "custom" ? (state.customFieldFactor || 0.25) : (sys === "septic_tank" ? rule.septicFieldFactor : rule.packageFieldFactor);
+        const reqArea = state.users * state.vp * factor;
+        for (let tw = 0.90; tw >= 0.30; tw -= 0.05) {
+          const reqLen = reqArea / tw;
+          for (let legs = 2; legs <= 8; legs++) {
+            const legLen = Math.ceil((reqLen / legs) * 2) / 2;
+            const fw = legs * tw + (legs - 1) * state.trenchSpacing;
+            if (state.trenchSpacing >= rule.minClearSpacingM && legLen <= rule.maxLegLenM && legLen <= maxL && fw <= maxW) {
+              const footprint = legLen * fw;
+              if (!best || footprint < best.footprint) {
+                best = { sys, tw: Number(tw.toFixed(2)), legs, legLen, fw, footprint };
+              }
+            }
+          }
+        }
+        if (best && best.sys === state.systemType) break;
+      }
+      resEl.classList.remove("hidden");
+      if (best) {
+        state.systemType = best.sys;
+        state.trenchWidth = best.tw;
+        document.getElementById("inp-tw").value = best.tw;
+        syncSysBtns();
+        updateAll();
+        const switched = best.sys === "package_plant" ? " (switched to Package Plant 0.20)" : "";
+        resEl.className = "p-3 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs space-y-1";
+        resEl.innerHTML = `<strong>Best Fit Found${switched}</strong><div>${best.legs} legs × ${best.legLen.toFixed(1)} m at ${best.tw.toFixed(2)} m width → Footprint <strong>${best.legLen.toFixed(1)} × ${best.fw.toFixed(2)} m</strong></div>`;
+        showToast("Plot auto-fit applied!");
+      } else {
+        resEl.className = "p-3 rounded-lg border border-red-200 bg-red-50 text-red-900 text-xs space-y-1";
+        resEl.innerHTML = `<strong>No Compliant Fit</strong><div>Even at 0.90 m width, the required field exceeds ${maxL}×${maxW} m. Minimum clear spacing for the active rule is ${(STANDARDS_REGISTRY[state.standard] || STANDARDS_REGISTRY.bs6297).minClearSpacingM.toFixed(1)} m. Consider increasing plot size or switching to a certified package plant where permitted.</div>`;
+      }
+    });
+
+    // Siting
+    document.getElementById("sit-bldg").addEventListener("input", e => { state.distBuilding = parseFloat(e.target.value) || 0; updateAll(); });
+    document.getElementById("sit-water").addEventListener("input", e => { state.distWatercourse = parseFloat(e.target.value) || 0; updateAll(); });
+    document.getElementById("sit-src").addEventListener("input", e => { state.distWaterSource = parseFloat(e.target.value) || 0; updateAll(); });
+    document.getElementById("sit-wt").addEventListener("input", e => { state.waterTableBelow = parseFloat(e.target.value) || 0; updateAll(); });
+    document.getElementById("sit-spz1").addEventListener("change", e => { state.inSpz1 = e.target.checked; updateAll(); });
+    document.getElementById("sit-gl").addEventListener("input", e => { state.glDatum = parseFloat(e.target.value) || 0; updateAll(); });
+    document.getElementById("sit-run").addEventListener("input", e => { state.inletRunM = Math.max(1, parseFloat(e.target.value) || 8); updateAll(); });
+    document.getElementById("sit-slope").addEventListener("change", e => { state.inletSlopeN = parseInt(e.target.value, 10) || 60; updateAll(); });
+    document.getElementById("sit-tanker").addEventListener("input", e => { state.tankerReachM = Math.max(0, parseFloat(e.target.value) || 0); updateAll(); });
+    document.getElementById("sit-duty").addEventListener("change", e => { state.coverDuty = e.target.value; updateAll(); });
+    document.getElementById("br-rev").addEventListener("input", e => { state.revCode = e.target.value; updateAll(); });
+    document.getElementById("br-revnote").addEventListener("input", e => { state.revNote = e.target.value; updateAll(); });
+    document.getElementById("inp-std").addEventListener("change", e => {
+      state.standard = e.target.value;
+      document.getElementById("custom-std-opts").classList.toggle("hidden", state.standard !== "custom");
+      updateAll();
+      showToast(`Standard switched to ${e.target.options[e.target.selectedIndex].text}`);
+    });
+    document.getElementById("inp-cust-l").addEventListener("input", e => { state.customLPerUser = Math.max(50, parseFloat(e.target.value) || 200); updateAll(); });
+    document.getElementById("inp-cust-f").addEventListener("input", e => { state.customFieldFactor = Math.max(0.05, parseFloat(e.target.value) || 0.25); updateAll(); });
+
+    // Branding
+    document.getElementById("br-studio").addEventListener("input", e => { state.studio = e.target.value; updateAll(); });
+    document.getElementById("br-eng").addEventListener("input", e => { state.engineer = e.target.value; updateAll(); });
+    document.getElementById("br-lic").addEventListener("input", e => { state.licence = e.target.value; updateAll(); });
+    document.getElementById("br-proj").addEventListener("input", e => { state.project = e.target.value; updateAll(); });
+    document.getElementById("br-client").addEventListener("input", e => { state.client = e.target.value; updateAll(); });
+    document.getElementById("br-ref").addEventListener("input", e => { state.ref = e.target.value; updateAll(); });
+    document.getElementById("br-color").addEventListener("input", e => { state.brandColor = e.target.value; syncSysBtns(); updateAll(); });
+    document.getElementById("br-curr").addEventListener("change", e => {
+      const nextCode = e.target.value;
+      const prevCode = state.currencyCode || "GBP";
+      if (nextCode !== prevCode) {
+        convertAllRates(prevCode, nextCode);
+        state.currencyCode = nextCode;
+        state.currency = CURR_SYMBOLS[nextCode] || nextCode;
+        updateAll();
+        showToast(`Converted BOQ rates: ${prevCode} → ${nextCode}${fxIsLive ? " (live FX)" : " (est. FX)"}`);
+      }
+    });
+    document.getElementById("btn-refresh-fx").addEventListener("click", async () => {
+      await fetchLiveFX(true);
+    });
+    function syncUnitButtons() {
+      const mBtn = document.getElementById("unit-metric");
+      const iBtn = document.getElementById("unit-imperial");
+      if (!mBtn || !iBtn) return;
+      const isM = state.unitSystem !== "imperial";
+      mBtn.className = `px-2 py-1 cursor-pointer ${isM ? "brand-bg text-white" : "bg-[#252B31] text-slate-300 hover:text-white"}`;
+      iBtn.className = `px-2 py-1 cursor-pointer ${!isM ? "brand-bg text-white" : "bg-[#252B31] text-slate-300 hover:text-white"}`;
+    }
+    document.getElementById("unit-metric").addEventListener("click", () => {
+      state.unitSystem = "metric";
+      syncUnitButtons();
+      updateAll();
+      showToast("Switched display to Metric (m, mm, L)");
+    });
+    document.getElementById("unit-imperial").addEventListener("click", () => {
+      state.unitSystem = "imperial";
+      syncUnitButtons();
+      updateAll();
+      showToast("Switched display to US Customary (ft, in, ft², US gal)");
+    });
+    document.getElementById("boq-cont").addEventListener("change", e => { state.contingency = e.target.checked; updateAll(); });
+
+    document.getElementById("br-logo").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.logoDataUrl = ev.target.result;
+        document.getElementById("header-logo-img").src = state.logoDataUrl;
+        document.getElementById("header-logo-img").classList.remove("hidden");
+        document.getElementById("header-logo-fallback").classList.add("hidden");
+        document.getElementById("btn-clear-logo").classList.remove("hidden");
+        updateAll();
+        showToast("Logo applied to header & title block");
+      };
+      reader.readAsDataURL(f);
+    });
+    document.getElementById("btn-clear-logo").addEventListener("click", () => {
+      state.logoDataUrl = "";
+      document.getElementById("header-logo-img").classList.add("hidden");
+      document.getElementById("header-logo-fallback").classList.remove("hidden");
+      document.getElementById("btn-clear-logo").classList.add("hidden");
+      document.getElementById("br-logo").value = "";
+      updateAll();
+    });
+
+    // Exports
+    document.getElementById("btn-export-dxf").addEventListener("click", () => {
+      const res = runDesign(state);
+      if (!res.valid) {
+        const badge = document.getElementById("status-badge");
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold tracking-wide bg-red-500/20 text-red-300 border border-red-400/30 hover:opacity-90 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>INVALID (${res.errors.length})`;
+        showToast(`Invalid input: ${res.errors[0]}`);
+        return;
+      }
+      const d = res.design;
+      const safeRef = (state.ref || "bs6297_design").replace(/[^a-zA-Z0-9_-]/g, "_");
+      downloadFile(`${safeRef}.dxf`, buildDXF(d), "application/dxf");
+      showToast(`Exported editable AutoCAD file: ${safeRef}.dxf`);
+    });
+
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const res = runDesign(state);
+      if (!res.valid) {
+        const badge = document.getElementById("status-badge");
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold tracking-wide bg-red-500/20 text-red-300 border border-red-400/30 hover:opacity-90 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>INVALID (${res.errors.length})`;
+        showToast(`Invalid input: ${res.errors[0]}`);
+        return;
+      }
+      const d = res.design;
+      const boq = computeBOQ(d);
+      const sym = state.currency;
+      const csvCell = (v) => `"${String(v).replace(/"/g, '""')}"`;
+      // Prepend UTF-8 BOM (\uFEFF) so Excel decodes m³, m², ×, Ø, ₦, £, €, ₹ cleanly instead of garbling them as ANSI
+      let csv = `\uFEFFItem Description,Unit,Quantity,Unit Rate (${sym}),Amount (${sym})\n`;
+      boq.items.forEach(it => { csv += `${csvCell(it.name)},${csvCell(it.dispUnit)},${it.dispQty.toFixed(2)},${it.dispRate.toFixed(2)},${it.amt.toFixed(2)}\n`; });
+      csv += `Subtotal,,,,${boq.subtotal.toFixed(2)}\n`;
+      if (state.contingency) csv += `Contingency (10%),,,,${boq.contingency.toFixed(2)}\n`;
+      csv += `Estimated Total,,,,${boq.total.toFixed(2)}\n`;
+      const safeRef = (state.ref || "bs6297_boq").replace(/[^a-zA-Z0-9_-]/g, "_");
+      downloadFile(`${safeRef}_BOQ.csv`, csv, "text/csv;charset=utf-8");
+      showToast(`Exported BOQ spreadsheet: ${safeRef}_BOQ.csv`);
+    });
+
+    document.getElementById("btn-print-pdf").addEventListener("click", () => {
+      // Call window.print() synchronously inside the click gesture so browsers/mobile WebViews don't block it
+      const activePanel = document.querySelector(".main-panel:not(.hidden)");
+      let printed = false;
+      try {
+        if (typeof window.print === "function") {
+          window.print();
+          printed = true;
+        }
+      } catch (e) {
+        printed = false;
+      }
+      if (!printed) {
+        // Fallback: open a standalone printable window with the active sheet
+        const win = window.open("", "_blank");
+        if (win && activePanel) {
+          win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(state.project)} — ${esc(state.ref)}</title><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>@page{margin:10mm}body{background:#fff;padding:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}svg{max-width:100%;height:auto;}</style></head><body>${activePanel.outerHTML}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+          win.document.close();
+          showToast("Opened print preview in a new tab — choose 'Save as PDF'");
+        } else {
+          showToast("This preview blocks printing — download the HTML and open in Chrome/Safari to Print to PDF.");
+        }
+      }
+    });
+
+    // =========================================================================
+    // DESKTOP APP: SAVE / OPEN PROJECT (.JSON) & AUTO-SAVE
+    // =========================================================================
+    const AUTOSAVE_KEY = "bs6297_studio_autosave_v1";
+    const DEFAULT_STATE_SNAPSHOT = JSON.parse(JSON.stringify(state));
+
+    function setDirty(isDirty) {
+      const dot = document.getElementById("dirty-dot");
+      if (dot) dot.classList.toggle("hidden", !isDirty);
+    }
+
+    function autoSaveState() {
+      try {
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore storage restrictions */ }
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("inp-users").value = state.users;
+      document.getElementById("inp-vp-slider").value = state.vp;
+      document.getElementById("inp-tw").value = state.trenchWidth;
+      document.getElementById("inp-sp").value = state.trenchSpacing;
+      document.getElementById("inp-inv").value = state.pipeInvert;
+      document.getElementById("inp-wall").value = state.wallType;
+      document.getElementById("rcc-hint").classList.toggle("hidden", state.wallType !== "concrete");
+      document.getElementById("inp-grease").checked = !!state.includeGrease;
+      document.getElementById("grease-opts").classList.toggle("hidden", !state.includeGrease);
+      document.getElementById("inp-grease-use").value = state.greaseDuty || "domestic";
+      document.getElementById("inp-ldepth").value = state.liquidDepth;
+      document.getElementById("sit-bldg").value = state.distBuilding;
+      document.getElementById("sit-water").value = state.distWatercourse;
+      document.getElementById("sit-src").value = state.distWaterSource;
+      document.getElementById("sit-wt").value = state.waterTableBelow;
+      document.getElementById("sit-spz1").checked = !!state.inSpz1;
+      document.getElementById("br-studio").value = state.studio;
+      document.getElementById("br-eng").value = state.engineer;
+      document.getElementById("br-lic").value = state.licence;
+      document.getElementById("br-proj").value = state.project;
+      document.getElementById("br-client").value = state.client;
+      document.getElementById("br-ref").value = state.ref;
+      document.getElementById("br-rev").value = state.revCode || "A";
+      document.getElementById("br-revnote").value = state.revNote || "";
+      document.getElementById("inp-std").value = state.standard || "bs6297";
+      document.getElementById("custom-std-opts").classList.toggle("hidden", state.standard !== "custom");
+      document.getElementById("inp-cust-l").value = state.customLPerUser || 200;
+      document.getElementById("inp-cust-f").value = state.customFieldFactor || 0.25;
+      document.getElementById("sit-gl").value = state.glDatum ?? 100.0;
+      document.getElementById("sit-run").value = state.inletRunM ?? 8.0;
+      document.getElementById("sit-slope").value = state.inletSlopeN ?? 60;
+      document.getElementById("sit-tanker").value = state.tankerReachM ?? 18;
+      document.getElementById("sit-duty").value = state.coverDuty || "A15";
+      document.getElementById("br-color").value = state.brandColor;
+      document.getElementById("br-curr").value = state.currencyCode || "GBP";
+      syncUnitButtons();
+      document.getElementById("boq-cont").checked = !!state.contingency;
+
+      const logoImg = document.getElementById("header-logo-img");
+      const logoFallback = document.getElementById("header-logo-fallback");
+      const clearLogoBtn = document.getElementById("btn-clear-logo");
+      if (state.logoDataUrl) {
+        logoImg.src = state.logoDataUrl;
+        logoImg.classList.remove("hidden");
+        logoFallback.classList.add("hidden");
+        clearLogoBtn.classList.remove("hidden");
+      } else {
+        logoImg.classList.add("hidden");
+        logoFallback.classList.remove("hidden");
+        clearLogoBtn.classList.add("hidden");
+      }
+      syncSysBtns();
+    }
+
+    function saveProjectFile() {
+      const payload = JSON.stringify({ format: "bs6297-studio-project", schemaVersion: 2, appVersion: APP_VERSION, savedAt: new Date().toISOString(), state }, null, 2);
+      const safeRef = (state.ref || "bs6297_project").replace(/[^a-zA-Z0-9_-]/g, "_");
+      downloadFile(`${safeRef}.json`, payload, "application/json");
+      autoSaveState();
+      setDirty(false);
+      showToast(`Saved project: ${safeRef}.json`);
+    }
+
+    document.getElementById("btn-save-proj").addEventListener("click", saveProjectFile);
+
+    document.getElementById("btn-open-proj").addEventListener("click", () => {
+      document.getElementById("file-open-proj").click();
+    });
+
+    document.getElementById("file-open-proj").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const loaded = parsed.state || parsed;
+          if (f.size > 2 * 1024 * 1024) {
+            showToast("Rejected: file exceeds 2 MB limit.");
+            return;
+          }
+          if (parsed && parsed.format && parsed.format !== "bs6297-studio-project") {
+            showToast("Rejected: unrecognized project format header.");
+            return;
+          }
+          if (parsed && parsed.schemaVersion !== undefined && parsed.schemaVersion !== 2 && parsed.version !== 1) {
+            showToast(`Rejected: unsupported schemaVersion (${parsed.schemaVersion}).`);
+            return;
+          }
+          const candidate = Object.assign({}, DEFAULT_STATE_SNAPSHOT, loaded);
+          if (loaded.rates && typeof loaded.rates === "object") {
+            candidate.rates = Object.assign({}, DEFAULT_STATE_SNAPSHOT.rates, loaded.rates);
+          }
+          const check = validateProjectInputs(candidate);
+          if (!check.valid) {
+            showToast(`Rejected invalid project: ${check.errors[0]}`);
+            return;
+          }
+          Object.assign(state, candidate);
+          if (loaded.rates) state.rates = Object.assign({}, DEFAULT_STATE_SNAPSHOT.rates, loaded.rates);
+          syncInputsFromState();
+          updateAll();
+          autoSaveState();
+          setDirty(false);
+          showToast(`Opened project: ${f.name}`);
+        } catch (err) {
+          showToast("Could not read project file.");
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-new-proj").addEventListener("click", () => {
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE_SNAPSHOT));
+      fresh.ref = `BS6297-${todayISO().replace(/-/g, "").slice(0, 6)}-001`;
+      Object.assign(state, fresh);
+      state.rates = Object.assign({}, fresh.rates);
+      syncInputsFromState();
+      updateAll();
+      autoSaveState();
+      setDirty(true);
+      showToast("Started a new blank project");
+    });
+
+    // Keyboard shortcut: Ctrl+S / Cmd+S saves project JSON
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveProjectFile();
+      }
+    });
+
+    // Mark dirty & auto-save on every updateAll call
+    const _origUpdateAll = updateAll;
+    updateAll = function(skipBoqRedraw) {
+      _origUpdateAll(skipBoqRedraw);
+      autoSaveState();
+      setDirty(true);
+    };
+
+    // =========================================================================
+    // CLICKABLE COMPLIANCE ISSUE DIAGNOSTICS & FIX SUGGESTIONS
+    // =========================================================================
+    function getIssueAdvice(check, s) {
+      const name = check.item;
+      if (name.includes("Percolation")) {
+        return s.vp < 15
+          ? { tab: "design", inputId: "inp-vp-slider", fix: "Water drains too fast (< 15 s/mm), risking groundwater pollution. Verify trial hole depth/test timing, or consider a package treatment plant with lined discharge." }
+          : { tab: "design", inputId: "inp-vp-slider", fix: "Soil drains too slowly (> 100 s/mm) for a standard BS 6297 drainage field. Re-check percolation test values, or evaluate a mound system / secondary treatment with watercourse discharge." };
+      }
+      if (name.includes("Tank Operating Capacity")) {
+        return { tab: "design", inputId: "inp-ldepth", fix: "Increase tank liquid depth (e.g. 1.25–1.60 m) or reduce design population so provided capacity meets Approved Document H2." };
+      }
+      if (name.includes("L:W Ratio")) {
+        return { tab: "design", inputId: "inp-ldepth", fix: "Adjust liquid depth so the rectangular tank length-to-width ratio stays between 2.0:1 and 4.0:1 for proper settling." };
+      }
+      if (name.includes("Drainage Field Floor Area")) {
+        return { tab: "design", inputId: "inp-tw", fix: "Widen the trenches or switch to a package treatment plant (0.20 factor instead of 0.25) to reduce required area." };
+      }
+      if (name.includes("Trench Width")) {
+        return { tab: "design", inputId: "inp-tw", fix: "Set trench width strictly between 0.30 m and 0.90 m per BS 6297." };
+      }
+      if (name.includes("Max Single Trench Leg")) {
+        return { tab: "design", inputId: "inp-tw", fix: "Widen the trenches to shorten total length, or reduce Vp / switch to a package treatment plant so each leg stays ≤ 30.0 m." };
+      }
+      if (name.includes("Trench Spacing")) {
+        return { tab: "design", inputId: "inp-sp", fix: "Increase undisturbed ground spacing to ≥ 1.0 m (BS 6297) or 2.0 m (Approved Document H)." };
+      }
+      if (name.includes("Pipe Invert Depth")) {
+        return { tab: "design", inputId: "inp-inv", fix: "Keep perforated pipe invert between 0.20 m and 0.70 m below ground level for aerobic treatment." };
+      }
+      if (name.includes("Buildings")) {
+        return { tab: "siting", inputId: "sit-bldg", fix: "Site the drainage field at least 15.0 m away from any building foundation." };
+      }
+      if (name.includes("Watercourse")) {
+        return { tab: "siting", inputId: "sit-water", fix: "Move the drainage field at least 10.0 m clear of any ditch, stream, or permeable drain." };
+      }
+      if (name.includes("Water Source")) {
+        const rule = STANDARDS_REGISTRY[state.standard] || STANDARDS_REGISTRY.bs6297;
+        if (state.inSpz1) {
+          return { tab: "siting", inputId: "sit-spz1", fix: "Distance is OK if ≥ 50 m, but 'Site is inside Groundwater Source Protection Zone 1 (SPZ1)' is checked. Uncheck it only if the site is confirmed outside SPZ1." };
+        }
+        if (rule.distWaterSourceMinM === null) {
+          return { tab: "siting", inputId: "sit-src", fix: "IS 2470 mode marks this REVIEW automatically until you verify the required local groundwater/borehole setback." };
+        }
+        return { tab: "siting", inputId: "sit-src", fix: `Must be ≥ ${rule.distWaterSourceMinM.toFixed(0)} m from any groundwater abstraction point (well/borehole) and outside Zone 1 SPZ.` };
+      }
+      if (name.includes("Water Table")) {
+        return { tab: "siting", inputId: "sit-wt", fix: "Ensure ≥ 1.20 m of unsaturated soil below the trench base above the seasonally highest water table—otherwise use a drainage mound or package plant." };
+      }
+      if (name.includes("Tanker")) {
+        return { tab: "siting", inputId: "sit-tanker", fix: "Locate the septic tank within 30 m of a road or hardstanding where a desludging tanker can safely park." };
+      }
+      return { tab: "design", inputId: "inp-users", fix: "Review this parameter in the inspector panel." };
+    }
+
+    function jumpToControl(tabName, inputId) {
+      closeIssuesModal();
+      const sBtn = document.querySelector(`.side-tab[data-side="${tabName}"]`);
+      if (sBtn) sBtn.click();
+      setTimeout(() => {
+        const el = document.getElementById(inputId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus({ preventScroll: true });
+          const oldOutline = el.style.outline;
+          el.style.outline = "2px solid #DC2626";
+          setTimeout(() => { el.style.outline = oldOutline; }, 1800);
+        }
+      }, 80);
+    }
+
+    function openIssuesModal() {
+      const res = runDesign(state);
+      if (!res.valid) {
+        const badge = document.getElementById("status-badge");
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold tracking-wide bg-red-500/20 text-red-300 border border-red-400/30 hover:opacity-90 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>INVALID (${res.errors.length})`;
+        showToast(`Invalid input: ${res.errors[0]}`);
+        return;
+      }
+      const d = res.design;
+      const modal = document.getElementById("issues-modal");
+      const body = document.getElementById("issues-modal-body");
+      const title = document.getElementById("issues-modal-title");
+      const dot = document.getElementById("issues-modal-dot");
+      const failed = d.checks.filter(c => c.status === 'FAIL' || c.status === 'REVIEW');
+
+      const advHtml = d.advisories.length ? d.advisories.map(a => `
+        <div class="p-2.5 rounded-[3px] bg-amber-50 border border-amber-300 text-amber-950 text-[11px] space-y-0.5">
+          <div class="font-bold">ADVISORY: ${esc(a.title)}</div>
+          <div>${esc(a.detail)}</div>
+        </div>
+      `).join("") : "";
+
+      if (failed.length === 0) {
+        dot.className = d.advisories.length ? "w-2 h-2 rounded-full bg-amber-400" : "w-2 h-2 rounded-full bg-emerald-400";
+        title.textContent = d.advisories.length ? `All 12 Checks Pass (${d.advisories.length} Advisory)` : "All 12 Checks Passing";
+        body.innerHTML = `<div class="p-3 rounded-[3px] bg-emerald-50 border border-emerald-200 text-emerald-900">Your current design meets all <strong>BS 6297:2007+A1:2008</strong> and <strong>Approved Document H2</strong> sizing and siting checks.</div>` + advHtml;
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-red-400";
+        title.textContent = `${failed.length} Compliance Issue${failed.length > 1 ? "s" : ""} Found`;
+        body.innerHTML = failed.map(c => {
+          const adv = getIssueAdvice(c, state);
+          return `
+            <div class="p-3 rounded-[3px] bg-red-50 border border-red-200 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-red-900">${esc(c.item)}</div>
+                <span class="mono text-[10px] font-semibold px-1.5 py-0.5 ${c.status === "REVIEW" ? "bg-amber-100 text-amber-900" : "bg-red-100 text-red-800"} rounded-[2px] shrink-0">${c.status}</span>
+              </div>
+              <div class="text-[11px] text-slate-700">Current: <strong class="mono">${esc(c.actual)}</strong> &nbsp;•&nbsp; Required: <strong class="mono">${esc(c.req)}</strong></div>
+              <div class="text-[11px] text-slate-800 bg-white border border-red-100 rounded-[2px] p-2"><strong>Suggestion:</strong> ${esc(adv.fix)}</div>
+              <button type="button" class="jump-fix-btn text-[11px] font-semibold text-red-800 hover:underline cursor-pointer" data-tab="${adv.tab}" data-input="${adv.inputId}">Go to "${adv.tab.toUpperCase()}" control →</button>
+            </div>
+          `;
+        }).join("") + advHtml;
+        body.querySelectorAll(".jump-fix-btn").forEach(btn => {
+          btn.addEventListener("click", () => jumpToControl(btn.dataset.tab, btn.dataset.input));
+        });
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeIssuesModal() {
+      const modal = document.getElementById("issues-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("status-badge").addEventListener("click", openIssuesModal);
+    document.getElementById("btn-close-issues").addEventListener("click", closeIssuesModal);
+    document.getElementById("btn-dismiss-issues").addEventListener("click", closeIssuesModal);
+    document.getElementById("issues-modal").addEventListener("click", e => {
+      if (e.target.id === "issues-modal") closeIssuesModal();
+    });
+    document.getElementById("btn-view-calc-from-modal").addEventListener("click", () => {
+      closeIssuesModal();
+      const cBtn = document.querySelector('.tab-btn[data-tab="calc"]');
+      if (cBtn) cBtn.click();
+    });
+
+    // Init (restore last auto-saved session if present)
+    try {
+      const saved = localStorage.getItem(AUTOSAVE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object" && parsed.users) {
+          Object.assign(state, parsed);
+          if (parsed.rates) state.rates = Object.assign({}, DEFAULT_STATE_SNAPSHOT.rates, parsed.rates);
+        }
+      }
+    } catch (e) { /* ignore */ }
+    syncInputsFromState();
+    updatePercCalc();
+    _origUpdateAll();
+    setDirty(false);
+    fetchLiveFX(false);
+  </script>
+</body>
+</html>

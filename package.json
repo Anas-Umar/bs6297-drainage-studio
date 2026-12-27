@@ -1,0 +1,36 @@
+{
+  "name": "bs6297-drainage-studio",
+  "version": "2.3.0",
+  "description": "Parametric BS 6297 & Approved Document H2 septic tank and drainage field design studio (preliminary).",
+  "main": "main.js",
+  "author": "Anas Umar Aliyu",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test_validation_suite.js",
+    "build:win": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.anasumar.bs6297drainagestudio",
+    "productName": "BS 6297 Drainage Studio",
+    "files": [
+      "main.js",
+      "index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
