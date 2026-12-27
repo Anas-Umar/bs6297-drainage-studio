@@ -1,4 +1,6 @@
 # BS 6297 Drainage Studio
+[[https://zenodo.org/badge/DOI/10.5281/zenodo.25694706.svg]](https://doi.org/10.5281/zenodo.25694706)
+
 
 A zero-backend, single-file parametric web and desktop studio for **preliminary** septic tank and soakaway / drainage field design, drawing generation, BOQ estimating, and AutoCAD `.DXF` export.
 
