@@ -1,6 +1,6 @@
 # BS 6297 Drainage Studio
 
-[[https://zenodo.org/badge/DOI/10.5281/zenodo.25694706.svg]](https://doi.org/10.5281/zenodo.25694706)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25694706.svg)](https://doi.org/10.5281/zenodo.25694706)
 
 
 
